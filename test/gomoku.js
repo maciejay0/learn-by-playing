@@ -1,0 +1,2 @@
+const fs=require('fs');const E=eval('('+fs.readFileSync(__dirname+'/../src/g-engine.js','utf8')+')')(),L=eval(fs.readFileSync(__dirname+'/../src/g-lessons.js','utf8')),sp=s=>s?s.split(' '):[];
+let w=[0,0],dep=[];for(let g=0;g<8;g++){let mv=[],me=g<6?2:1,r=0;while(mv.length<225){const t=mv.length%2+1;let u;if(t==me){const a=E.analyse(mv,500,12);u=a.list[0].u;dep.push(a.depth)}else u=E.quick(mv,2);mv.push(u);E.set(mv);if(E.won(E.sq(u))){r=t;break}}w[r==me?0:1]++;console.log('full=',me,'win',r,mv.length,r!=me?mv.join(' '):'')}console.log(w,dep.reduce((a,b)=>a+b)/dep.length)

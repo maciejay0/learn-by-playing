@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>边下边学棋</title>
+<meta name="claude:search" content="A Chinese-language trainer for complete beginners in six board games: chess, Chinese chess (xiangqi), Gomoku, 9x9 Go, army chess (luzhanqi, junqi) and Othello (reversi). Play a computer at three levels while a coach recommends moves, explains why, grades each move and sums up the whole board. Each game has interactive lessons and a cheat sheet. Bright marigold page. 国际象棋, 中国象棋, 五子棋, 围棋, 军棋, 黑白棋, 入门教学.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc93c,#3b2d06);--ink:light-dark(#14172b,#fff3cf);--card:light-dark(#fff,#191610);--soft:light-dark(#fff3cf,#2b2516);--mut:light-dark(#565a70,#c3b48c);--line:light-dark(#14172b,#6d5a24);--blue:light-dark(#1238c9,#8fa8ff);--red:light-dark(#c81e2b,#ff8a80);--sl:light-dark(#f8f3e6,#d9d4c6);--sd:light-dark(#8099d6,#6078b5);--btn:light-dark(#14172b,#ffc93c);--bti:light-dark(#fff,#14172b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}h1{font:400 clamp(28px,5vw,44px)/1.05 "ZCOOL QingKe HuangYou","PingFang SC",sans-serif}h2{font-size:20px;line-height:1.35}h3{font-size:16px}
+button,select{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:6px 14px}
+button.go{background:var(--btn);color:var(--bti);border-color:var(--btn);font-weight:700}button[aria-pressed=true],button[aria-selected=true]{background:var(--btn);color:var(--bti);border-color:var(--btn)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
+.wrap{max-width:1160px;margin:auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.row{display:flex;flex-wrap:wrap;gap:8px}.card{background:var(--card);border-radius:16px;padding:16px}.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin-bottom:14px}
+nav{display:flex;gap:6px}nav button{font-weight:700;padding:6px 16px}
+.two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,min(600px,calc(100vh - 190px))) minmax(320px,1fr);gap:26px;align-items:start}}
+.frame{background:light-dark(#14172b,#0e0c07);border-radius:14px;padding:8px 8px 24px 24px;position:relative;box-shadow:0 6px 0 light-dark(#c98f00,#1d1602)}
+.bd{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));position:relative;aspect-ratio:1;user-select:none;-webkit-user-select:none}
+.bd button{all:unset;box-sizing:border-box;position:relative;aspect-ratio:1;cursor:pointer;background:var(--sl);-webkit-tap-highlight-color:transparent}
+.bd button.d{background:var(--sd)}.bd button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;z-index:2}
+.bd .last::before,.bd .sel::before,.bd .tint::before{content:"";position:absolute;inset:0;background:var(--t,#ffc93c);opacity:var(--o,.5)}.bd .sel::before{--t:#ff9d00;--o:.75}
+.bd .pc{position:absolute;inset:3%;width:94%;height:94%;pointer-events:none}.w{--pf:#fff;--ps:#14172b;--pd:#14172b}.b{--pf:#262b45;--ps:#0a0c18;--pd:#f8f3e6}
+.bd i{position:absolute;right:1px;bottom:0;font:700 13px/15px "PingFang SC","Microsoft YaHei",sans-serif;padding:0 1px;border-radius:4px;background:#fff;color:#14172b;pointer-events:none}.bd .b+i{background:#14172b;color:#fff}
+.bd .ring::after{content:"";position:absolute;inset:3px;border:3px solid var(--r);border-radius:50%;pointer-events:none}.bd .my{--r:#d3202e}.bd .op{--r:#0b7d3e}
+.bd .chk{background:#ff7a70!important}
+.bd u{position:absolute;inset:0;margin:auto;width:30%;height:30%;border-radius:50%;background:#1238c9;border:2px solid #fff;pointer-events:none;z-index:1}.bd u.bad{background:#d3202e}
+.bd .star{position:absolute;inset:18%;width:64%;height:64%;pointer-events:none}
+.bd>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.fl,.rk{position:absolute;display:grid;color:#f8f3e6;font-size:13px;line-height:1;text-align:center}.fl{left:24px;right:8px;bottom:5px;grid-template-columns:repeat(8,1fr)}.rk{left:0;width:24px;top:8px;bottom:24px;grid-template-rows:repeat(8,1fr);align-items:center}
+.say{min-height:52px;margin-top:14px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:15px;line-height:1.5}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#262b45;border:2px solid var(--line)}.bar span{background:#fff;transition:width .4s}
+.coach{display:grid;gap:14px}.coach>div{display:grid;gap:8px}.coach>div+div{border-top:2px solid var(--soft);padding-top:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.games{display:flex;flex-wrap:wrap;gap:4px 22px}.games button{all:unset;cursor:pointer;font:400 clamp(26px,3.2vw,34px)/1.2 "ZCOOL QingKe HuangYou","PingFang SC",sans-serif;min-height:44px;display:flex;align-items:center;opacity:.55;border-bottom:4px solid transparent}.games button[aria-pressed=true]{background:none;color:inherit;opacity:1;border-color:var(--ink)}.games button:focus-visible{outline:3px solid var(--blue)}
+@media(max-width:1079px){.games button[aria-pressed=true]{border:0}.games button[aria-pressed=true]::after{content:"";width:9px;height:9px;margin:-4px 4px 0 10px;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}.games:not(.open) button[aria-pressed=false]{display:none}.games.open{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;background:var(--card);padding:12px;border-radius:14px}.games.open button{opacity:1;font-size:24px;padding:0 8px}.games.open button[aria-pressed=true]{background:var(--soft);border-radius:8px}.games.open button[aria-pressed=true]::after{transform:rotate(225deg);margin-top:6px}}
+@media(max-width:420px){nav button{padding:6px 12px}header{gap:8px 10px}}@media(max-width:380px){nav button{padding:6px 9px;font-size:15px}.games button{font-size:23px}nav{gap:4px}}
+.verd{border-radius:10px;padding:10px 12px;background:var(--soft)}.verd.bad{background:light-dark(#ffe1de,#4a1a17)}
+.cands{display:grid;gap:6px}.cands button{display:flex;justify-content:space-between;gap:10px;text-align:left;font-size:15px}
+.why{padding-left:1.2em}.chk{list-style:none}.chk li{padding-left:1.7em;position:relative}.chk li::before{content:"";position:absolute;left:0;top:.25em;width:1em;height:1em;border:2px solid var(--line);border-radius:4px}.chk li.y::before{background:var(--blue)}.chk li.y{color:var(--mut)}
+.tools{margin-top:10px}.tools button{flex:1 1 auto;padding:6px 10px;font-size:15px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo>p{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.5}
+.bad b{color:var(--red)}.log{max-height:180px;overflow:auto;font-variant-numeric:tabular-nums;font-size:15px}
+.gv>*+*{margin-top:8px}.gv summary{font-size:18px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+#set,.set{display:grid;gap:10px;margin-top:10px}#set label,.set label{display:grid;gap:4px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<div class="wrap">
+<header><h1 class="sr">边下边学棋</h1><div class="games" id="games"><button id="s-c">国际象棋</button><button id="s-x">中国象棋</button><button id="s-g">五子棋</button><button id="s-w">围棋</button><button id="s-j">军棋</button><button id="s-o">黑白棋</button></div>
+<nav id="n-c" role="tablist" aria-label="国际象棋页面"><button role="tab" id="t-play" data-v="play">对弈</button><button role="tab" id="t-lessons" data-v="lessons">入门课</button><button role="tab" id="t-cheats" data-v="cheats">速查</button></nav>
+<nav id="n-x" role="tablist" aria-label="中国象棋页面" hidden><button role="tab" id="x-t-play" data-v="xq-play">对弈</button><button role="tab" id="x-t-lessons" data-v="xq-lessons">入门课</button><button role="tab" id="x-t-cheats" data-v="xq-cheats">速查</button></nav><nav id="n-g" role="tablist" aria-label="五子棋页面" hidden><button role="tab" id="g-t-play" data-v="gm-play">对弈</button><button role="tab" id="g-t-lessons" data-v="gm-lessons">入门课</button><button role="tab" id="g-t-cheats" data-v="gm-cheats">速查</button></nav><nav id="n-w" role="tablist" aria-label="围棋页面" hidden><button role="tab" id="w-t-play" data-v="go-play">对弈</button><button role="tab" id="w-t-lessons" data-v="go-lessons">入门课</button><button role="tab" id="w-t-cheats" data-v="go-cheats">速查</button></nav><nav id="n-j" role="tablist" aria-label="军棋页面" hidden><button role="tab" id="j-t-play" data-v="jq-play">对弈</button><button role="tab" id="j-t-lessons" data-v="jq-lessons">入门课</button><button role="tab" id="j-t-cheats" data-v="jq-cheats">速查</button></nav><nav id="n-o" role="tablist" aria-label="黑白棋页面" hidden><button role="tab" id="o-t-play" data-v="ot-play">对弈</button><button role="tab" id="o-t-lessons" data-v="ot-lessons">入门课</button><button role="tab" id="o-t-cheats" data-v="ot-cheats">速查</button></nav></header>
+<div id="g-c">
+
+<main id="v-play" class="two">
+ <section aria-label="棋盘"><div id="b1"></div><p class="say" id="say" aria-live="polite">点一下你的棋子，看看它能走到哪里。</p>
+  <div class="row tools"><button id="undo">悔棋</button><button id="ctl" aria-pressed="false">控制范围</button><button id="lab" aria-pressed="true">棋子标字</button><button id="new" aria-expanded="false">新开一局</button></div>
+  <div class="card" id="set" hidden><label for="lvl">电脑水平<select id="lvl"><option value="1">陪练：经常走错，适合头几局</option><option value="2">普通：会抓明显的失误</option><option value="3">认真：全力下</option></select></label><label for="side">你执<select id="side"><option value="0">白棋（先走）</option><option value="8">黑棋（后走）</option></select></label><button class="go" id="start">开始新的一局</button></div>
+ </section>
+ <section class="card coach" id="coach" aria-label="教练"></section>
+</main>
+
+<main id="v-lessons" class="two" hidden>
+ <section aria-label="练习棋盘"><div id="b2"></div><p class="say" id="lsay" aria-live="polite"></p></section>
+ <section class="card coach"><div id="ltxt"></div><div><h3>全部课程</h3><div class="cands" id="llist"></div></div></section>
+</main>
+
+<style>
+.cheat{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}.cheat .card{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:start}
+.mini{display:grid;grid-template-columns:repeat(7,1fr);border:2px solid var(--line);border-radius:6px;overflow:hidden}.mini span{aspect-ratio:1;background:var(--sl);position:relative}.mini span:nth-child(even){background:var(--sd)}.mini .m::after{content:"";position:absolute;inset:22%;border-radius:50%;background:#1238c9}.mini .x::after{content:"";position:absolute;inset:22%;border-radius:50%;background:#d3202e}.mini svg{position:absolute;inset:-12%;width:124%;height:124%}
+.txt{margin-top:14px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.txt ul{padding-left:1.2em;margin-top:6px}.txt li{margin:6px 0}
+</style>
+<main id="v-cheats" hidden><div class="cheat" id="cheat"></div>
+<div class="txt"><section class="card"><h2>每走一步前，问自己三件事</h2><ul><li><b>对方上一步想干什么？</b>有没有在瞄准我的子或王。</li><li><b>有没有便宜可占？</b>看将军、看吃子、看威胁，按这个顺序。</li><li><b>我走过去会不会被白吃？</b>走之前再扫一眼目标格。</li></ul></section>
+<section class="card"><h2>常用词</h2><ul><li><b>将军</b>：正在攻击对方的王，对方必须马上处理。</li><li><b>将死</b>：被将军又无法解除，棋局结束。</li><li><b>逼和</b>：没被将军但无棋可走，算平局。</li><li><b>双攻</b>：一个子同时攻击两个目标。</li><li><b>牵制</b>：一个子不能动，因为一动后面更重要的子就暴露了。</li><li><b>通路兵</b>：前方和两侧都没有敌兵拦截的兵，有望升变。</li></ul></section>
+<section class="card"><h2>会中国象棋的话，注意这些不同</h2><ul><li>棋子放在格子里，不是交叉点上。</li><li>马没有「蹩马腿」，可以越过任何棋子。</li><li>象走斜线，格数不限，也没有河界。</li><li>兵直走，但斜着吃子；走到底线可以变成后。</li><li>王可以满棋盘走，没有九宫。</li><li>没有「炮」，多了威力最大的「后」。</li><li>无棋可走是平局，不是输。</li></ul></section></div></main>
+</div>
+<div id="g-x" hidden>
+<style>
+.xf{padding:4px 8px}.xl{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));color:#f8f3e6;font-size:14px;line-height:22px;text-align:center}
+.xb{grid-template-columns:repeat(9,minmax(0,1fr));aspect-ratio:9/10;background:light-dark(#f8e6bd,#d6c08c);border-radius:4px}.xb button,.xb .chk{background:none!important}.xb .chk .pc{outline:4px solid #e01020;border-radius:50%}
+.bd.xb>.ln{z-index:0}.xb text,.xm text{font-family:"Kaiti SC","STKaiti","KaiTi","Noto Serif SC","Songti SC",serif}.xb .last::before,.xb .sel::before{border-radius:8px;--t:#ff9d00}.xb .ring::after{inset:-1px;border-width:4px;z-index:1}.xb .my{--r:#ff7a00}.xb .op{--r:#0b8f45}.xb .last::before{--o:.42}
+.bar.rd{background:#262b45}.bar.rd span{background:#d3202e}.xm{width:104px;height:104px;background:light-dark(#f8e6bd,#d6c08c);border:2px solid var(--line);border-radius:6px}
+@media(min-width:860px){#g-x .two{grid-template-columns:minmax(0,min(560px,calc((100vh - 230px)*.9))) minmax(320px,1fr)}}
+</style>
+<main id="x-v-play" class="two">
+ <section aria-label="象棋棋盘"><div id="x-b1"></div><p class="say" id="x-say" aria-live="polite">点一下你的棋子，看看它能走到哪里。</p>
+  <div class="row tools"><button id="x-undo">悔棋</button><button id="x-ctl" aria-pressed="false">控制范围</button><button id="x-new" aria-expanded="false">新开一局</button></div>
+  <div class="card set" id="x-set" hidden><label for="x-lvl">电脑水平<select id="x-lvl"><option value="1">陪练：经常走错，适合头几局</option><option value="2">普通：会抓明显的失误</option><option value="3">认真：全力下</option></select></label><label for="x-side">你执<select id="x-side"><option value="0">红棋（先走）</option><option value="8">黑棋（后走）</option></select></label><button class="go" id="x-start">开始新的一局</button></div>
+ </section>
+ <section class="card coach" id="x-coach" aria-label="象棋教练"></section>
+</main>
+<main id="x-v-lessons" class="two" hidden>
+ <section aria-label="练习棋盘"><div id="x-b2"></div><p class="say" id="x-lsay" aria-live="polite"></p></section>
+ <section class="card coach"><div id="x-ltxt"></div><div><h3>全部课程</h3><div class="cands" id="x-llist"></div></div></section>
+</main>
+<main id="x-v-cheats" hidden><div class="cheat" id="x-cheat"></div>
+<div class="txt"><section class="card"><h2>怎么读棋谱</h2><ul><li><b>炮二平五</b>：第二路的炮，横走到第五路。</li><li><b>马八进七</b>：第八路的马，往前跳到第七路。</li><li><b>车一进四</b>：第一路的车，往前走 4 步。</li><li>路数从自己的右手边数起，红方写中文数字，黑方写阿拉伯数字。</li><li>同一路有两个相同的子，用「前」「后」区分，例如「前炮退二」。</li></ul></section>
+<section class="card"><h2>怎么算赢</h2><ul><li><b>将死</b>：将军而对方无法解除。</li><li><b>困毙</b>：对方没被将军，但没有任何合法走法，也算你赢。</li><li><b>长将</b>：一直重复将军不变招，将军的一方判负。</li><li><b>和棋</b>：双方都没有能进攻的子，或局面反复、长时间不吃子。</li><li>正式比赛对「长捉」等还有更细的规定，这里没有实现。</li></ul></section>
+<section class="card"><h2>给新手的几条老话</h2><ul><li><b>三步不出车，必定要输棋。</b>车最强，别闲在角落。</li><li><b>马别放在边上。</b>边线上的马能跳的点少一半。</li><li><b>开局用炮，残局用马。</b>炮需要炮架，子少了就变弱。</li><li><b>士象别轻易丢。</b>少一个，九宫就多一个漏洞。</li></ul></section></div></main>
+</div>
+<div id="g-g" hidden>
+<style>
+.gf{padding:8px 8px 22px 24px}.gb{grid-template-columns:repeat(15,minmax(0,1fr));background:light-dark(#f3cf94,#c9a566);border-radius:4px}.gb button{background:none!important}.bd.gb>.ln{z-index:0}
+.gr,.gl{position:absolute;display:grid;color:#f8f3e6;font-size:13px;line-height:1;text-align:center}.gl{left:24px;right:8px;bottom:5px;grid-template-columns:repeat(15,minmax(0,1fr))}.gr{left:0;width:24px;top:8px;bottom:22px;grid-template-rows:repeat(15,minmax(0,1fr));align-items:center}
+.gb .st{position:absolute;inset:5%;border-radius:50%;box-shadow:0 1px 2px #14172b99;pointer-events:none}.gb .s1{background:radial-gradient(circle at 35% 30%,#6b7090,#14172b 62%)}.gb .s2{background:radial-gradient(circle at 35% 30%,#fff 40%,#cfd2de)}.gb .gh{opacity:.62;outline:2px dashed #1238c9}.gb .lt::after{content:"";position:absolute;inset:33%;border-radius:50%;background:#e01020}
+.gb em{position:absolute;inset:6%;border-radius:50%;background:#dfe6ff;color:#1238c9;border:2px solid #1238c9;font:700 13px/1 system-ui,sans-serif;display:grid;place-items:center;pointer-events:none}.gb em.on{background:#1238c9;color:#fff}
+.gb .ring::after{inset:-2px;border-width:3px;z-index:1}.gb .my{--r:#f04e00}.gb .op{--r:#0b7d3e}
+.cheat .gc{display:block}.gc svg{display:block;width:100%;max-width:360px;background:light-dark(#f3cf94,#c9a566);border:2px solid var(--line);border-radius:6px;margin-bottom:10px}
+</style>
+<main id="g-v-play" class="two">
+ <section aria-label="五子棋棋盘"><div id="g-b1"></div><p class="say" id="g-say" aria-live="polite">点一个交叉点预览，再点一次落子。</p>
+  <div class="row tools"><button id="g-put" class="go" disabled>落子</button><button id="g-undo">悔棋</button><button id="g-ctl" aria-pressed="false">要点分布</button><button id="g-new" aria-expanded="false">新开一局</button></div>
+  <div class="card set" id="g-set" hidden><label for="g-lvl">电脑水平<select id="g-lvl"><option value="1">陪练：经常漏看，适合头几局</option><option value="2">普通：会挡也会攻，算得不深</option><option value="3">认真：全力下</option></select></label><label for="g-side">你执<select id="g-side"><option value="1">黑棋（先走，有优势）</option><option value="2">白棋（后走）</option></select></label><button class="go" id="g-start">开始新的一局</button></div>
+ </section>
+ <section class="card coach" id="g-coach" aria-label="五子棋教练"></section>
+</main>
+<main id="g-v-lessons" class="two" hidden>
+ <section aria-label="练习棋盘"><div id="g-b2"></div><p class="say" id="g-lsay" aria-live="polite"></p></section>
+ <section class="card coach"><div id="g-ltxt"></div><div><h3>全部课程</h3><div class="cands" id="g-llist"></div></div></section>
+</main>
+<main id="g-v-cheats" hidden><div class="cheat" id="g-cheat"></div>
+<div class="txt"><section class="card"><h2>每一步的检查顺序</h2><ul><li>我能不能直接连成五个？</li><li>对方有没有四？有就必须挡。</li><li>我能不能做成活四、双四或四三？</li><li>对方有没有活三？有就挡，或者用冲四抢先。</li><li>都没有，就找能同时连几条线的点。</li></ul></section>
+<section class="card"><h2>三种赢法</h2><ul><li><b>四三</b>：一步同时冲四和活三，最实用。</li><li><b>双四</b>：一步做出两个四，对方只能挡一个。</li><li><b>双三</b>：一步做出两个活三。对方如果能冲四，还有机会反击。</li></ul></section>
+<section class="card"><h2>规则和禁手</h2><ul><li>这里用最常见的自由规则：五个或更多相连都算赢，没有禁手。</li><li>先走的黑棋优势很大，所以正式的「连珠」比赛会限制黑棋：不能走双三、双四和六连以上，这叫<b>禁手</b>。</li><li>和朋友下棋前，先说好用不用禁手。</li></ul></section></div></main>
+</div>
+<style>
+.kr,.kl{position:absolute;display:grid;color:#f8f3e6;font-size:13px;line-height:1;text-align:center}.kl{left:24px;right:8px;bottom:5px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.kr{left:0;width:24px;top:8px;bottom:24px;grid-auto-rows:minmax(0,1fr);align-items:center}
+.bd>.ln{z-index:0}.bd>.ko{z-index:4}.obf,.wbf,.jbf{padding:8px 8px 24px 24px}.bd .st{position:absolute;inset:6%;border-radius:50%;box-shadow:0 1px 2px #14172b99;pointer-events:none}.bd .s1{background:radial-gradient(circle at 35% 30%,#6b7090,#14172b 62%)}.bd .s2{background:radial-gradient(circle at 35% 30%,#fff 40%,#cfd2de)}.bd .lt::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#e01020}.bd .dd{opacity:.4}
+.bd em{position:absolute;inset:14%;border-radius:50%;background:#dfe6ff;color:#1238c9;border:2px solid #1238c9;font:700 14px/1 system-ui,sans-serif;display:grid;place-items:center;pointer-events:none;z-index:1}.bd em.on{background:#1238c9;color:#fff}
+.ob{background:#14172b}.ob button{background:#3f9d6b!important;border:1px solid #14172b}.ob .last::before{--o:.45}.ob .op{--r:#ffe14d}.bd.ob u{width:22%;height:22%}
+.wb{grid-template-columns:repeat(9,minmax(0,1fr));background:light-dark(#f3cf94,#c9a566);border-radius:4px}.wb button{background:none!important}.wb .ring::after{inset:-1px;z-index:1}.wb .my{--r:#f04e00}.wb .op{--r:#0b7d3e}.wb q{quotes:none;position:absolute;inset:0;display:grid;place-items:center;font:700 14px/1 system-ui,sans-serif;pointer-events:none}.wb .q1{color:#fff}.wb .q2{color:#14172b}.wb s{position:absolute;inset:0;display:grid;place-items:center;text-decoration:none;font-size:14px;font-weight:700;color:#b3121d}
+.wb .own::before{content:"";position:absolute;inset:32%;background:var(--c);opacity:var(--z);outline:1px solid #14172b;z-index:2;pointer-events:none}
+.bd.jb{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr)) minmax(0,.7fr) repeat(6,minmax(0,1fr));aspect-ratio:8.25/12.7;background:light-dark(#e3d3a0,#b8a36c);border-radius:4px}.jb hr{grid-column:1/-1;border:0;margin:0}.jb button{background:none!important;aspect-ratio:auto}.jb svg text{font-size:.3px;text-anchor:middle;fill:#14172b}.bd.jb>.ln text{font-family:inherit}
+.jbf .kr{grid-template-rows:repeat(6,minmax(0,1fr)) minmax(0,.7fr) repeat(6,minmax(0,1fr))}
+.jp{position:absolute;inset:12% 10%;border-radius:6px;display:grid;place-items:center;font:700 clamp(15px,4.2vw,19px)/1 "PingFang SC","Microsoft YaHei",sans-serif;pointer-events:none;box-shadow:0 2px 0 #0006;z-index:1}.mine{background:#c3141f;color:#fff;border:1.5px solid #7d0a12}.foe{background:#2a3f7a;color:#fff;border:1.5px solid #14172b}.foe.tg{color:#ffe14d}.jb .last::before,.jb .sel::before{border-radius:8px;--t:#ff9d00;--o:.6}.jb .ring::after{inset:4% 4%;border-radius:10px;z-index:2}.jb .my{--r:#ff7a00}.jb .op{--r:#0b8f45}.bd.jb u{width:16px;height:16px;z-index:3}
+@media(min-width:860px){#g-j .two{grid-template-columns:minmax(0,min(470px,calc((100vh - 200px)*.67))) minmax(320px,1fr)}.jp{font-size:18px}}
+</style>
+<div id="g-w" hidden></div><div id="g-j" hidden></div><div id="g-o" hidden></div>
+</div>
+<style>dialog{border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:18px;max-width:340px}dialog::backdrop{background:#14172b99}#prow button{width:62px;height:76px;padding:2px}#prow svg{width:44px;height:44px;display:block;margin:auto}#prow button{line-height:1.2;font-size:14px;background:#c9d4f3;color:#14172b}</style>
+<dialog id="pro"><h2>兵升变成什么？</h2><p class="mut">几乎总是选后。</p><div class="row" id="prow" style="margin-top:10px"></div></dialog>
