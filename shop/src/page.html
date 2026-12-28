@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>边玩边学开小店</title>
+<meta name="claude:search" content="A Chinese-language shop management game that teaches basic business and economics to beginners. Set prices, stock perishable drinks, hire helpers and watch customers walk by and say why they did not buy. Eight short levels cover pricing, waste, break-even, rising costs, competition, staffing, cash flow and loans, plus a 30-day free run with daily accounts. Turquoise page with an illustrated street. 开店模拟, 经营游戏, 经济学入门, lemonade stand game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#46c7bb,#0d3733);--ink:light-dark(#152a2b,#e9f7f3);--card:light-dark(#fff,#132322);--soft:light-dark(#e6f7f4,#1d3533);--mut:light-dark(#4c6061,#a3bdb8);--line:light-dark(#152a2b,#4d7872);--red:light-dark(#d63a20,#ff8c74);--good:light-dark(#0b7a55,#5fdca8);--btn:light-dark(#152a2b,#ffd34d);--bti:light-dark(#fff,#152a2b);--acc:light-dark(#ffd34d,#c79a16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}h1{font:400 clamp(27px,5vw,42px)/1.1 "ZCOOL KuaiLe","PingFang SC",sans-serif}h2{font-size:20px;line-height:1.35}h3{font-size:16px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px 14px}
+button.go{background:var(--btn);color:var(--bti);border-color:var(--btn);font-weight:700}button[aria-pressed=true],button[aria-selected=true]{background:var(--btn);color:var(--bti);border-color:var(--btn)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+.wrap{max-width:1160px;margin:auto;padding:14px 16px 48px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.card{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:start}.mut{color:var(--mut)}.bad{color:var(--red)}.ok{color:var(--good)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div class="wrap">
+<style>
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;margin-bottom:12px}nav{display:flex;gap:6px}nav button{font-weight:700}
+.scene{position:relative;border-radius:18px;overflow:hidden;border:3px solid var(--line);background:#bfe8f5}.scene canvas{display:block;width:100%;aspect-ratio:16/8}@media(min-width:860px){.scene canvas{aspect-ratio:16/5}}
+.hud{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}.hud span{background:#152a2be0;color:#fff;border-radius:9px;padding:2px 10px;font-size:14px;font-weight:700}#skip{position:absolute;right:10px;bottom:10px}
+main{display:grid;gap:14px;margin-top:14px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){main.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.ctl{display:grid;gap:4px;border-top:2px solid var(--soft);padding-top:10px}.ctl:first-of-type{border:0;padding-top:0}.ctl>b{display:flex;justify-content:space-between;gap:8px}.ctl>b span{font-weight:400;color:var(--mut);font-size:14px;text-align:right}
+.st{display:grid;grid-template-columns:4.2em 44px minmax(0,1fr) 44px;gap:8px;align-items:center}.st label{font-size:15px}.st button{padding:0;font-size:20px;font-weight:700}.st output{font-weight:700;font-variant-numeric:tabular-nums;text-align:center;font-size:18px}
+.st.r{grid-template-columns:4.2em 44px minmax(0,1fr) 44px 3.4em}input[type=range]{width:100%;height:32px;accent-color:var(--red);margin:0}
+.wf{display:grid;gap:5px}.wf div{display:grid;grid-template-columns:4.6em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:15px}.wf i{display:block;height:16px;border-radius:4px;background:var(--red)}.wf .in i{background:#2a9d8f}.wf .t{font-weight:700;border-top:2px solid var(--line);padding-top:5px}.wf .t i{background:var(--acc)}.wf .neg i{background:var(--red)}.wf span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}.why p{background:var(--soft);border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.35}.why b{display:block;font-size:22px}
+.note{background:var(--soft);border-radius:12px;padding:10px 12px}.note.ev{background:var(--acc);color:#152a2b}.list{padding-left:1.2em}
+svg.ch{width:100%;height:190px;display:block}.ch text{font-size:13px;fill:var(--ink)}
+.lv{display:grid;gap:6px}.lv button{display:flex;justify-content:space-between;gap:10px;text-align:left}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+</style>
+<header><h1>边玩边学开小店</h1><nav role="tablist"><button role="tab" id="t-les" data-v="les">关卡</button><button role="tab" id="t-free" data-v="free">开店 30 天</button><button role="tab" id="t-tips" data-v="tips">速查</button></nav></header>
+<div class="scene" id="scene"><canvas id="cv" role="img" aria-label="小店门口的街景"></canvas><div class="hud" id="hud"></div><button id="skip" hidden>跳过</button></div>
+<main id="v-les" class="two"></main>
+<main id="v-free" class="two" hidden></main>
+<main id="v-tips" class="two" hidden>
+<section class="card"><h2>几个最常用的数</h2><ul class="list"><li><b>毛利</b> = 售价 − 原料成本。每卖一杯真正留下的钱。</li><li><b>利润</b> = 所有毛利 − 报废 − 工资 − 房租 − 利息。</li><li><b>保本点</b> = 每天固定要花的钱 ÷ 每杯毛利。卖不到这个数就在亏。</li><li><b>回本天数</b> = 投入的钱 ÷ 每天多赚的钱。</li></ul></section>
+<section class="card"><h2>固定成本和变动成本</h2><p><b>固定成本</b>不管卖多少都要付，比如房租、工资。<b>变动成本</b>跟着销量走，比如原料。</p><p>定价主要看变动成本和客人愿意付多少。房租涨了，最赚钱的价格往往不变，因为涨价并不会让房租变少。</p></section>
+<section class="card"><h2>利润和现金不是一回事</h2><p>货送出去就算收入，但钱可能下周才到账；房租可能好几天才付一次，付的时候一下子少一大笔。</p><p>账上赚钱的店，也可能因为某一天付不出钱而关门。所以要同时看两本账。</p></section>
+<section class="card"><h2>怎么看没成交的客人</h2><ul class="list"><li><b>嫌贵</b>：有一些是正常的。没有人嫌贵，通常说明卖便宜了。</li><li><b>卖完了</b>：备货少了。但备多了会报废，要权衡。</li><li><b>等太久</b>：人手或设备不够，还会伤口碑。</li><li><b>去对面</b>：对方更便宜，或者你没有特别之处。</li></ul></section>
+<section class="card"><h2>借钱之前问三句</h2><ul class="list"><li>这笔钱能让我每天多赚多少？</li><li>多出来的产能，真的有客人买吗？</li><li>万一生意差一半，我还得起吗？</li></ul></section>
+<section class="card"><h2>这个模型简化了什么</h2><p>客人的心理价位、天气影响和数字都是编的，只为了让道理看得清楚。没有算税、社保、装修、执照，也没算你自己每天站店的工钱。真开店前，这些都要另外算。</p></section>
+</main></div>

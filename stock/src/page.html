@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>边玩边学炒股</title>
+<meta name="claude:search" content="A Chinese-language stock trading simulator for beginners using invented companies and random prices. Place market, limit and stop orders on a live order book with candlestick charts, fees, price limits and T+1 rules. Ten short levels cover candles, order types, stop losses, position size, diversification, chasing, trading costs and leverage, plus a 120-day practice account compared with an index fund. Salmon-pink newspaper look. 模拟炒股, 股票入门, 模拟盘, paper trading.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbc9ae,#3a1f18);--ink:light-dark(#241a2b,#fbeae2);--card:light-dark(#fff,#1d1514);--soft:light-dark(#fdeee6,#332320);--mut:light-dark(#6a5560,#c8aaa0);--line:light-dark(#241a2b,#7a5a50);--up:light-dark(#cf1f2e,#ff7d78);--dn:light-dark(#0a7a4c,#52d69a);--btn:light-dark(#241a2b,#fbc9ae);--bti:light-dark(#fff,#241a2b);--blue:light-dark(#1f4fc4,#9db6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root.alt{--up:light-dark(#0a7a4c,#52d69a);--dn:light-dark(#cf1f2e,#ff7d78)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}h1{font:900 clamp(26px,5vw,40px)/1.1 "Noto Serif SC","Songti SC",serif}h2{font-size:20px;line-height:1.35}h3{font-size:16px}
+button,input,select{font:inherit;color:inherit;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:6px 12px}button{cursor:pointer}
+button.go{background:var(--btn);color:var(--bti);border-color:var(--btn);font-weight:700}button[aria-pressed=true],button[aria-selected=true]{background:var(--btn);color:var(--bti);border-color:var(--btn)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:auto;padding:14px 16px 48px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.card{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px;align-content:start}.mut{color:var(--mut)}.up{color:var(--up)}.dn{color:var(--dn)}.num{font-variant-numeric:tabular-nums}
+.note{background:var(--soft);border-radius:12px;padding:10px 12px}.note.win{background:#ffe08a;color:#241a2b}.list{padding-left:1.2em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div class="wrap">
+<style>
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;margin-bottom:12px}nav{display:flex;gap:6px}nav button{font-weight:700}
+main,.two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.desk{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.desk{grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);align-items:start}.two{grid-template-columns:1fr 1fr;align-items:start}}
+.strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}.strip button{flex:none;display:grid;text-align:left;line-height:1.3;padding:6px 12px;font-size:15px}.strip span{font-size:14px;font-variant-numeric:tabular-nums}.strip button[aria-pressed=true] span{color:inherit}
+.px{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.px b{font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+.chart{position:relative}.chart canvas{display:block;width:100%;height:290px;touch-action:pan-y}
+.book{display:grid;gap:1px;font-size:14px;font-variant-numeric:tabular-nums}.book button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:2.6em 1fr 1fr;padding:3px 6px;min-height:27px;align-items:center;position:relative;border-radius:4px}.book button:focus-visible{outline:2px solid var(--blue)}.book button i{position:absolute;right:0;top:2px;bottom:2px;background:currentColor;opacity:.13;border-radius:3px}.book span:last-child{text-align:right;color:var(--ink)}.book p{padding:3px 6px;border-block:2px solid var(--soft);font-weight:700}
+.tk{display:grid;gap:10px}.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.seg button{padding:6px 4px}.seg .b[aria-pressed=true]{background:var(--up);border-color:var(--up);color:light-dark(#fff,#1d1514)}.seg .s[aria-pressed=true]{background:var(--dn);border-color:var(--dn);color:light-dark(#fff,#1d1514)}
+.f{display:grid;grid-template-columns:3.2em 44px minmax(0,1fr) 44px;gap:6px;align-items:center}.f button{padding:0;font-size:20px;font-weight:700}.f input{width:100%;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.f input[type=range]{padding:0;border:0;accent-color:var(--blue)}
+.mid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}@media(max-width:520px){.mid{grid-template-columns:minmax(0,1fr)}.mid .book{grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto)}.mid .book p{display:none}}
+.msg{min-height:46px;border-radius:10px;background:var(--soft);padding:9px 12px;font-size:15px;line-height:1.5}
+.pos{display:grid;gap:8px}.pos>div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:var(--soft);border-radius:10px;padding:8px 12px;font-size:15px;align-items:center}.pos small{font-size:14px;color:var(--mut)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.kv p{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35}.kv b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.lv{display:grid;gap:6px}.lv button{display:flex;justify-content:space-between;gap:10px;text-align:left}svg.ch{display:block;width:100%}svg.ch text{font-size:13px;fill:var(--ink)}
+</style>
+<header><h1>边玩边学炒股</h1><nav role="tablist"><button role="tab" id="t-les" data-v="les">关卡</button><button role="tab" id="t-sim" data-v="sim">模拟盘</button><button role="tab" id="t-tips" data-v="tips">速查</button></nav></header>
+<main id="v-les"></main><main id="v-sim" hidden></main>
+<main id="v-tips" hidden><div class="two">
+<section class="card"><h2>三种单子</h2><ul class="list"><li><b>市价单</b>：现在就要成交，价格由盘口决定。买的比看到的贵一点，卖的便宜一点。</li><li><b>限价单</b>：价格由你定，但可能一直不成交。当天有效。</li><li><b>止损单</b>：跌到你定的价格，就自动按市价卖出。遇到跳空低开，成交价会比止损价更差。</li></ul></section>
+<section class="card"><h2>下单前问自己</h2><ul class="list"><li>我为什么买？什么情况说明我错了？</li><li>错了的话，会亏多少钱？占账户几成？</li><li>这笔钱最近几年用不用得上？</li><li>如果只是买一只便宜的指数基金，会不会更省心？</li></ul></section>
+<section class="card"><h2>A 股的规则</h2><ul class="list"><li>100 股起买。当天买的，下一个交易日才能卖（T+1）。</li><li>主板一天最多涨跌 10%，创业板和科创板 20%。</li><li>佣金买卖都收，常见的最低 5 元一笔；印花税 0.05%，只在卖出时收。</li><li>颜色：红涨绿跌。</li></ul></section>
+<section class="card"><h2>日股的规则</h2><ul class="list"><li>一般 100 股一个单位，买当天就能卖。</li><li>东京交易时间 9:00 到 11:30，12:30 到 15:30。</li><li>一天的涨跌限制按股价分档，不是固定的百分比。</li><li>卖出赚到的钱，税率一般是 20.315%；放在 NISA 账户里的不收。</li></ul></section>
+<section class="card"><h2>这些数字核对到 2026 年 12 月</h2><p>规则和费率会改，各家券商也不一样。真开户、真下单之前，以交易所和你的券商写的为准。模拟盘里的日股规则做了简化：涨跌限制统一按 20%，手续费按 0.05% 算。</p></section>
+<section class="card"><h2>这个模拟和真市场差在哪</h2><p>公司、新闻和价格都是编的，走势由随机数生成，所以<b>没有能学会的涨跌规律</b>。它教的是怎么下单、怎么控制亏损、费用有多大。你的单子也不会推动价格。在这里赚了钱，不代表真的会赚；这里的内容也不是投资建议。</p></section>
+<section class="card"><h2>颜色习惯</h2><p>中国和日本习惯红涨绿跌，美国相反。</p><div class="row"><button id="alt" aria-pressed="false">换成绿涨红跌</button></div></section>
+</div></main></div>

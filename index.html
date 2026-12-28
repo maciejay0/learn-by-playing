@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>边玩边学</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="三门零基础互动课：下棋、音乐和民谣吉他、开飞机。">
+<meta name="description" content="五门零基础互动课：下棋、音乐和民谣吉他、开飞机、开小店、模拟炒股。">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100svh;display:flex;flex-direction:column;background:#fff;color:#14172b;font:16px/1.6 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
@@ -10,18 +10,18 @@ header{padding:28px max(5vw,20px) 22px}
 h1,h2,p{margin:0}
 h1{font-size:clamp(32px,6vw,48px);line-height:1.15;font-weight:800}
 header p{margin-top:6px;color:#4c5166}
-main{flex:1;display:grid;grid-template-columns:repeat(3,1fr)}
+main{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}main a{grid-column:span 2}main a:nth-child(n+4){grid-column:span 3}
 a{display:flex;flex-direction:column;gap:18px;padding:32px clamp(20px,3vw,40px) 36px;color:var(--ink);background:var(--bg);text-decoration:none}
 a svg{width:132px;height:132px;flex:none}
 h2{font-size:clamp(24px,2.6vw,32px);line-height:1.25;font-weight:800}
 a p{margin-top:8px;text-wrap:pretty}
 a:hover h2{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
 a:focus-visible{outline:4px solid var(--ink);outline-offset:-8px}
-.q{--bg:#ffc93c;--ink:#14172b}.y{--bg:#7a0f2b;--ink:#fff5f3}.f{--bg:#c9e7f8;--ink:#14212a}
-@media(max-width:760px){main{grid-template-columns:1fr}a{flex-direction:row;align-items:center;padding:24px 20px}a svg{width:92px;height:92px}}
+.q{--bg:#ffc93c;--ink:#14172b}.y{--bg:#7a0f2b;--ink:#fff5f3}.f{--bg:#c9e7f8;--ink:#14212a}.s{--bg:#46c7bb;--ink:#152a2b}.k{--bg:#fbc9ae;--ink:#241a2b}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}main a,main a:nth-child(n+4){grid-column:auto}a{flex-direction:row;align-items:center;padding:24px 20px}a svg{width:92px;height:92px}}
 @media(prefers-color-scheme:dark){body{background:#101218;color:#f2f3f7}header p{color:#b3b8c9}}
 </style></head><body>
-<header><h1>边玩边学</h1><p>三门互动课，都从零基础开始。选一个点进去。</p></header>
+<header><h1>边玩边学</h1><p>五门互动课，都从零基础开始。选一个点进去。</p></header>
 <main>
 <a class="q" href="chess/index.html">
 <svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="#14172b" stroke-width="2.5"><path d="M15 6v108M45 6v108M75 6v108M105 6v108M6 15h108M6 45h108M6 75h108M6 105h108"/></g><g stroke="#14172b" stroke-width="2.5"><circle cx="45" cy="45" r="13" fill="#14172b"/><circle cx="75" cy="75" r="13" fill="#14172b"/><circle cx="75" cy="45" r="13" fill="#fff"/><circle cx="45" cy="75" r="13" fill="#fff"/></g></svg>
@@ -32,5 +32,11 @@ a:focus-visible{outline:4px solid var(--ink);outline-offset:-8px}
 <a class="f" href="flight/index.html">
 <svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="c"><circle cx="60" cy="60" r="50"/></clipPath></defs><g clip-path="url(#c)"><g transform="rotate(-14 60 60)"><path d="M-20-20h160v80H-20z" fill="#2f86d8"/><path d="M-20 60h160v80H-20z" fill="#7a5a34"/><path d="M-20 60h160M44 42h32M50 28h20M44 78h32" stroke="#fff" stroke-width="2.5"/></g></g><circle cx="60" cy="60" r="51" fill="none" stroke="#262b2e" stroke-width="7"/><path d="M28 60h20l6 8M92 60H72l-6 8" fill="none" stroke="#ff8a3c" stroke-width="5"/><circle cx="60" cy="60" r="3.5" fill="#ff8a3c"/></svg>
 <div><h2>边飞边学开飞机</h2><p>十四节飞行课，从操纵杆到起飞着陆，还有座舱按键和安全判断题。手机触控或键盘都行。</p></div></a>
+<a class="s" href="shop/index.html">
+<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 44h92v66H14z" fill="#ffcf9c"/><path d="M24 56h72v28H24z" fill="#fff6df"/><path d="M18 84h84v7H18z" fill="#5b3a24"/><circle cx="46" cy="68" r="8" fill="#f4cda5"/><path d="M35 84c0-9 5-12 11-12s11 3 11 12z" fill="#152a2b"/><path d="M72 68h13l-2 16h-9z" fill="#ffd34d"/><path d="M8 20h104v24H8z" fill="#fff"/><path d="M8 20h15v24a7.500 7.500 0 0 1-15 0zM38 20h15v24a7.500 7.500 0 0 1-15 0zM68 20h15v24a7.500 7.500 0 0 1-15 0zM97 20h15v24a7.500 7.500 0 0 1-15 0z" fill="#e2553d"/><path d="M23 44a7.500 7.500 0 0 0 15 0zM53 44a7.500 7.500 0 0 0 15 0zM83 44a7 7 0 0 0 14 0z" fill="#fff"/></svg>
+<div><h2>边玩边学开小店</h2><p>定价、进货、雇人、借钱，八关学会怎么算账，再自己开店三十天。能看到每位客人为什么没买。</p></div></a>
+<a class="k" href="stock/index.html">
+<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M8 8h104v104H8z" fill="#fff"/><path d="M8 38h104M8 66h104M8 94h104" stroke="#fbc9ae" stroke-width="2"/><g stroke-width="3.500"><path d="M24 60v40M60 34v44M96 14v42" stroke="#cf1f2e"/><path d="M42 54v36M78 26v40" stroke="#0a7a4c"/></g><path d="M18 70h12v22H18zM54 44h12v26H54zM90 22h12v24H90z" fill="#cf1f2e"/><path d="M36 62h12v18H36zM72 36h12v20H72z" fill="#0a7a4c"/></svg>
+<div><h2>边玩边学炒股</h2><p>用虚构的公司练下单、止损和仓位，十关加一百二十天模拟盘。走势是随机的，不教猜涨跌。</p></div></a>
 </main>
 </body></html>

@@ -1,0 +1,13 @@
+const K=require('../src/engine.js');let t0=Date.now();let M=K.gen(3,120);console.log('gen ms',Date.now()-t0);
+// 统计：平均日收益、自相关、大涨后次日、涨跌停
+let rs=[],pr=[],big=[],etf=[],lims=0,n=0,yr=[];for(let s=1;s<=150;s++){const m=K.gen(s,120);m.S.forEach((k,i)=>{for(let d=1;d<k.d.length;d++){const r=k.d[d].c/k.d[d-1].c-1;n++;if(k.d[d].c==k.d[d].up||k.d[d].c==k.d[d].dn)lims++;if(k.etf)etf.push(r);else{rs.push(r);if(d>1){const q=k.d[d-1].c/k.d[d-2].c-1;pr.push([q,r]);if(q>.05)big.push(k.d[d].c/k.d[d].o-1)}}}})}
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,sd=a=>Math.sqrt(mean(a.map(x=>(x-mean(a))**2)));const mx=mean(pr.map(x=>x[0])),my=mean(pr.map(x=>x[1]));
+console.log('stock mean',mean(rs).toFixed(5),'sd',sd(rs).toFixed(4),'etf mean',mean(etf).toFixed(5),'sd',sd(etf).toFixed(4),'autocorr',(mean(pr.map(x=>(x[0]-mx)*(x[1]-my)))/sd(rs)**2).toFixed(4),'大涨后次日开盘买到收盘',mean(big).toFixed(5),big.length,'封板占比',(lims/n).toFixed(4));
+for(const[nm,p]of[['云海电池',[0]],['星野',[4]],['六只',[0,1,2,3,4,5]],['ETF',[6]]]){const y=K.years(1000,5,p);console.log(nm,'均值',mean(y).toFixed(3),'5%/50%/95%',[50,500,950].map(i=>y[i].toFixed(2)).join(' '),'亏20%以上',y.filter(x=>x<-.2).length)}
+// 随机乱下单，核对账目
+let bad=0,err={},fills=0;for(let s=1;s<=60;s++){const mode=s%2?'cn':'jp',m=K.gen(s,60,mode),A=K.acct(100000),r=K.rng(s);let bought={};for(let d=K.HIST;d<K.HIST+60;d++){if(d>K.HIST)K.newDay(A);const today={};for(let t=0;t<48;t++){const f=K.work(m,A,d,t);fills+=f.length;for(const x of f)if(x.side=='B')today[x.i]=(today[x.i]||0)+x.q;
+  if(r()<.12){const i=r()*7|0,p=K.last(m,i,d,t),ty=['M','L','T'][r()*3|0],sd=ty=='T'?'S':r()<.55?'B':'S',q=(1+(r()*12|0))*100,before=K.value(m,A,d,t);const o=K.place(m,A,{i,side:sd,type:ty,q,px:ty=='T'?p*(.93+r()*.06):p*(.98+r()*.04)},d,t);if(o.err)err[o.err.slice(0,6)]=(err[o.err.slice(0,6)]||0)+1;if(o.tr){fills++;if(o.tr.side=='B')today[i]=(today[i]||0)+o.tr.q;const dv=K.value(m,A,d,t)-before;const exp=o.tr.side=='B'?o.tr.q*(p-o.tr.px)-o.tr.f:o.tr.q*(o.tr.px-p)-o.tr.f;if(Math.abs(dv-exp)>.06)bad++;if(o.tr.side=='B'?o.tr.px<p-.001:o.tr.px>p+.001)bad+=1000}}
+  if(A.cash<-.01||K.free(A)<-.02)bad+=1e4;for(const i in A.pos){const h=A.pos[i];if(h.av<0||h.av>h.q)bad+=1e5;if(mode=='cn'&&h.q-h.av!=(today[i]||0)&&h.q-h.av>(today[i]||0))bad+=1e6}}A.eq.push(K.value(m,A,d,47))}
+  // 总账：初始 + 已实现 + 浮动 = 现值
+  const real=A.trd.reduce((a,x)=>a+(x.pl||0),0),un=Object.entries(A.pos).reduce((a,[i,h])=>a+h.q*(K.last(m,i,K.HIST+59,47)-h.cost),0);if(Math.abs(100000+real+un-K.value(m,A,K.HIST+59,47))>1.5)bad+=1e7}
+console.log('violations',bad,'fills',fills,JSON.stringify(err));console.log(JSON.stringify(K.book(M,0,70,10)),K.last(M,0,70,10),JSON.stringify(K.book(M,3,70,10)),K.last(M,3,70,10));console.log('fee',K.fee('cn','B',2000),K.fee('cn','S',100000));
