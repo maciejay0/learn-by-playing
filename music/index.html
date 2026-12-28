@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>音乐入门互动课</title>
+<meta name="claude:search" content="中文音乐入门互动课，分听懂音乐和民谣吉他两半，顶部切换。前半在钢琴键盘上学音高、节拍、大调小调、和弦，用真实录音辨认十一种乐器并做听力测验；后半在可拨动的吉他指板上学和弦指法、调音、扫弦、分解和弦、换和弦计时和弹唱。红色与牛仔蓝两种配色。也叫乐理入门、练耳测验、吉他和弦图。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&family=ZCOOL+XiaoWei&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html{color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:68px;background:#12060b}body{margin:0;overflow-x:clip}[hidden]{display:none!important}
+#tabs{position:sticky;top:0;z-index:9;display:grid;grid-template-columns:1fr 1fr;background:#12060b;padding:6px;gap:6px}#tabs button{font:600 17px/1.3 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;color:#fff;background:transparent;border:0;border-radius:9px;min-height:46px;cursor:pointer;touch-action:manipulation}#tabs [aria-selected=true]{background:#7a0f2b}#tabs #tg[aria-selected=true]{background:#1c4780}#tabs button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<style>
+/* 听懂音乐 */
+#theory{color-scheme:dark;--bg:#7a0f2b;--deep:#580a1f;--up:#962a47;--ink:#fff5f3;--soft:#ffd3d6;--lit:#ffe45c;--key:#1d0710}
+#theory{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+#theory .band{padding:clamp(32px,5vw,64px) max(5vw,16px)}
+#theory .band>*{max-width:1080px;margin-inline:auto}
+#theory .deep{background:var(--deep)}
+#theory h1,#theory h2{font-family:"Noto Serif SC","Songti SC",serif;font-weight:700;line-height:1.2;margin-block:0 10px}
+#theory h1{font-size:clamp(32px,6vw,50px)}
+#theory h2{font-size:clamp(26px,4vw,36px)}
+#theory h3{font-size:18px;margin:26px auto 8px}
+#theory p{margin-block:0 14px}
+#theory .band>p{text-wrap:pretty}
+#theory .soft{color:var(--soft)}
+#theory button{font:inherit;color:var(--ink);background:var(--up);border:0;border-radius:10px;min-height:44px;padding:8px 16px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#theory button.go{background:var(--ink);color:#580a1f;font-weight:600}
+#theory button[aria-pressed=true]{background:var(--lit);color:var(--key);font-weight:600}
+#theory button:disabled{opacity:.55;cursor:default}
+#theory :focus-visible{outline:3px solid var(--lit);outline-offset:2px}
+#theory .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#theory .kb{position:relative;display:flex;height:clamp(150px,26vw,250px);background:var(--key);padding:6px 3px 3px;border-radius:12px;user-select:none;-webkit-user-select:none}
+#theory .kb.s{height:120px;max-width:560px}
+#theory .kb button{padding:0;border-radius:0 0 7px 7px;min-height:0;font-size:14px;line-height:1.25;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:8px}
+#theory .w{flex:1;background:#fffaf6;color:#580a1f;margin-inline:1px;box-shadow:inset 0 -7px 0 #e8d6d0}
+#theory .b{position:absolute;top:6px;height:58%;background:#2b0d18;z-index:1;box-shadow:inset 0 -6px 0 #0d0207}
+#theory .kb .on{background:var(--lit);color:var(--key)}
+#theory .kb .next::before{content:"";width:14px;height:14px;border-radius:50%;background:#d81b4a;margin-bottom:6px}
+</style>
+<style>
+/* 民谣吉他 */
+#guitar{color-scheme:dark;--bg:#1c4780;--deep:#12315c;--up:#2c5f9f;--ink:#f7fbff;--soft:#cfe0f5;--wood:#f0bd7c;--key:#33180c;--red:#e8402f}
+#guitar{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+#guitar .band{padding:clamp(32px,5vw,64px) max(5vw,16px)}
+#guitar .band>*{max-width:1080px;margin-inline:auto}
+#guitar .deep{background:var(--deep)}
+#guitar h1,#guitar h2{font-family:"ZCOOL XiaoWei","Songti SC",serif;line-height:1.2;margin-block:0 10px}
+#guitar h1{font-size:clamp(34px,6vw,52px)}
+#guitar h2{font-size:clamp(28px,4vw,38px)}
+#guitar h3{font-size:18px;margin:26px auto 8px}
+#guitar p{margin-block:0 14px;text-wrap:pretty}
+#guitar .soft{color:var(--soft)}
+#guitar button,#guitar select,#guitar input[type=number]{font:inherit;color:var(--ink);background:var(--up);border:0;border-radius:10px;min-height:44px;padding:8px 14px}
+#guitar button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#guitar button.go{background:var(--ink);color:var(--deep);font-weight:600}
+#guitar button[aria-pressed=true],#guitar .on{background:var(--wood);color:var(--key)}
+#guitar button[aria-pressed=true]{font-weight:600}
+#guitar :focus-visible{outline:3px solid var(--wood);outline-offset:2px}
+#guitar .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#guitar input[type=range]{width:100%;height:44px;accent-color:var(--wood);margin:0}
+#guitar .two{display:grid;gap:12px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+#guitar svg text{font-family:inherit}
+</style></head><body>
+<div id="tabs" role="tablist" aria-label="课程"><button id="tt" role="tab" aria-controls="theory" aria-selected="true">听懂音乐</button><button id="tg" role="tab" aria-controls="guitar" aria-selected="false">民谣吉他</button></div>
+
+<main id="theory" role="tabpanel" aria-labelledby="tt">
+
+
+<style>
+#theory #read{min-height:56px;font-size:17px;margin:12px auto}
+#theory #read b{font-size:26px;color:var(--lit);margin-right:8px}
+#theory .score{display:flex;flex-wrap:wrap;gap:4px;margin:12px auto}
+#theory .score span{min-width:30px;text-align:center;font-size:20px;line-height:36px;border-radius:7px;background:var(--deep)}
+#theory .score .did{background:var(--ink);color:#580a1f}
+#theory .score .cur{background:var(--lit);color:var(--key)}
+#theory nav{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--deep)}
+#theory nav a{flex:none;color:var(--ink);text-decoration:none;padding:9px 12px;border-radius:9px;background:var(--bg)}
+#theory #err{background:var(--lit);color:var(--key);padding:10px 14px;border-radius:9px}
+</style>
+<section class="band" id="pitch" style="padding-top:28px">
+<h1>听懂音乐</h1>
+<p class="soft">先别背概念，按一下琴键。没声音的话，检查手机的静音开关和音量。</p>
+<p id="err" role="alert" hidden></p>
+<div class="kb" id="kb1"></div>
+<p id="read" aria-live="polite"><b>do</b>越往右，声音越高。白键从左到右就是 do re mi fa sol la si。</p>
+<h3>跟着红点弹一首</h3>
+<div class="row"><button data-song="0">欢乐颂</button><button data-song="1">小星星</button><button class="go" id="hear">先听一遍</button><button id="again">重来</button></div>
+<div class="score" id="jp" aria-label="简谱"></div>
+<p id="songmsg" class="soft" aria-live="polite">上面这排数字叫简谱：1 就是 do，2 就是 re，以此类推。</p>
+</section>
+<nav aria-label="章节"><a href="#pitch">音高</a><a href="#beat">节拍</a><a href="#mood">大调小调</a><a href="#chord">和弦</a><a href="#inst">认乐器</a><a href="#quiz">听力测验</a></nav>
+
+<style>
+#theory #dots{display:flex;gap:clamp(12px,4vw,32px);align-items:center;justify-content:center;height:150px;margin:8px auto}
+#theory #dots i{width:clamp(40px,11vw,68px);aspect-ratio:1;border-radius:50%;background:var(--up);display:grid;place-items:center;font-style:normal;font-size:20px}
+#theory #dots i:first-child{width:clamp(62px,17vw,104px);font-size:28px}
+#theory #dots .on{background:var(--lit);color:var(--key)}
+#theory input[type=range]{width:100%;height:44px;accent-color:var(--lit);margin:0}
+#theory #tap{width:100%;min-height:84px;font-size:19px;margin-top:8px}
+#theory .two{display:grid;gap:12px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+</style>
+<section class="band deep" id="beat">
+<h2>节拍：身体会自己跟着点头的东西</h2>
+<p>音乐按固定的间隔往前走，每一下叫一拍。几拍一组，每组第一拍最重。换一换，感受每组的"重、轻"怎么变。</p>
+<div class="row"><button data-m="2">2 拍 · 进行曲</button><button data-m="3">3 拍 · 圆舞曲</button><button data-m="4">4 拍 · 多数流行歌</button></div>
+<div id="dots"></div>
+<div class="row"><button class="go" id="bgo">开始</button><button id="bacc" aria-pressed="true">钢琴伴奏</button></div>
+<div class="two" style="margin-top:16px"><div><label for="bpm">速度：每分钟 <b id="bv"></b> 拍（BPM）</label><input type="range" id="bpm" min="50" max="160"><p class="soft">散步大约 100 上下，很多舞曲在 120 到 130。</p></div>
+<div><button id="tap">跟着拍子按我</button><p id="tapmsg" class="soft" aria-live="polite" style="margin-top:8px">连按 5 下以上，告诉你拍得稳不稳。</p></div></div>
+</section>
+
+<section class="band" id="mood">
+<h2>大调明亮，小调忧郁</h2>
+<p>同一首《小星星》，只把其中两种音各降低一个键（mi 和 la），气氛就变了。先听大调，再听小调，注意亮起的是哪些键。</p>
+<div class="kb s" id="kb2"></div>
+<div class="row" style="margin-top:14px"><button class="go" data-mood="0">大调版</button><button class="go" data-mood="1">小调版</button><button data-tri="0">只听三个音：大</button><button data-tri="1">只听三个音：小</button></div>
+<p class="soft" style="margin-top:12px">"大调开心、小调难过"只是入门时的粗略印象。速度、音色和文化习惯也会影响情绪，欢快的小调曲子很多。</p>
+</section>
+
+<style>
+#theory #cs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px auto}
+#theory #cs button{padding:10px 4px;line-height:1.35}
+#theory #cs b{display:block;font-size:22px}
+#theory #cs small,#theory #slots small{font-size:13px}
+#theory #slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px auto}
+#theory #slots button{background:var(--up);font-size:22px;min-height:76px;padding:4px;border:3px solid transparent}
+#theory #slots .sel{border-color:var(--ink)}
+#theory #slots .on{background:var(--lit);color:var(--key)}
+#theory #slots small{display:block}
+</style>
+<section class="band deep" id="chord">
+<h2>和弦：几个音一起响</h2>
+<p>最基本的做法：从一个白键开始，隔一个按一个，按三个。点下面的和弦，看看键盘上亮起的形状。</p>
+<div class="kb s" id="kb3"></div>
+<div id="cs"></div>
+<h3>拼一段自己的伴奏</h3>
+<p class="soft">先点一个格子，再点上面的和弦，就能换掉它。</p>
+<div id="slots"></div>
+<div class="row"><button class="go" id="cgo">循环播放</button><button data-p="0 4 5 3">C G Am F 流行歌常客</button><button data-p="5 3 0 4">Am F C G 偏抒情</button><button data-p="0 5 3 4">C Am F G 老派情歌</button></div>
+<div class="row" style="margin-top:10px"><button id="togtr">把这四个和弦带到吉他上弹</button></div>
+<h3>音乐为什么有"还没完"的感觉</h3>
+<p>G 和弦听起来悬着，回到 C 才像到家。很多曲子就是靠"离开家、再回家"往前推的。</p>
+<div class="row"><button data-end="0">停在 G：悬着</button><button data-end="1">回到 C：到家</button></div>
+</section>
+
+<style>
+#theory .fam{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin:0 auto 6px}
+#theory .fam button{text-align:left;padding:12px 14px;display:block;line-height:1.5}
+#theory .fam b{font-size:19px}
+#theory .fam span{display:block;font-size:15px}
+#theory .fam svg{display:block;width:100%;height:42px;margin-top:8px;fill:currentColor;opacity:.75}
+#theory .fam .on,#theory .cmp .on{background:var(--lit);color:var(--key)}
+#theory .cmp{display:grid;gap:14px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+#theory .cmp p{margin:8px 0 0;font-size:15px}
+</style>
+<section class="band" id="inst">
+<h2>认乐器：同一句旋律，换十一种声音</h2>
+<p>都是真实乐器的录音。卡片里的图形是一个长音的音量变化：一直鼓着的是吹或拉出来的，响完就变小的是敲或拨出来的。<b>先靠这一点把声音分成两类</b>，再往下细分。</p>
+<div id="fams"></div>
+<h3>容易混的，放在一起听</h3>
+<div class="cmp" id="cmp"></div>
+</section>
+
+<style>
+#theory #qopts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px auto;max-width:640px}
+#theory #qopts button{min-height:64px;font-size:18px}
+#theory #qopts .yes{background:var(--lit);color:var(--key);font-weight:600;opacity:1}
+#theory #qopts .no{text-decoration:line-through;opacity:1}
+#theory #qmsg{min-height:54px}
+#theory #qplay{min-height:64px;font-size:19px;padding-inline:28px}
+#theory .nums{display:flex;gap:32px;margin:0 auto 12px}
+#theory .nums b{display:block;font-size:34px;line-height:1.1}
+#theory footer{padding:20px max(5vw,16px) 40px;font-size:14px;color:var(--soft)}
+#theory footer a{color:inherit}
+</style>
+<section class="band deep" id="quiz">
+<h2>听力测验</h2>
+<p>从上往下越来越难。猜错没关系，错了会让你把两个声音对着听。</p>
+<div class="row" id="qm"></div>
+<p id="qq" style="font-size:19px;margin:20px auto 12px"></p>
+<div class="row"><button class="go" id="qplay">播放题目</button><button id="qnext" hidden>下一题</button></div>
+<div id="qopts"></div>
+<p id="qmsg" aria-live="polite"></p>
+<div class="row" id="qcmp" style="margin-bottom:20px"></div>
+<div class="nums"><div><b id="n1">0</b>连对</div><div><b id="n2">0</b>答对</div><div><b id="n3">0</b>总题数</div></div>
+<p id="weak" class="soft"></p>
+<button id="qreset">清空记录</button>
+</section>
+<footer class="deep">乐器录音来自 <a href="https://github.com/nbrosowsky/tonejs-instruments">tonejs-instruments</a>（CC BY 3.0），做了裁剪、音量和音准调整。成绩和练习记录只存在这台设备的浏览器里。</footer>
+
+</main>
+
+<main id="guitar" role="tabpanel" aria-labelledby="tg" hidden>
+
+
+<style>
+#guitar .hero{display:grid;gap:18px 48px;grid-template-columns:minmax(0,1fr)}
+#guitar #g-neck{display:block;width:100%;max-width:400px;margin-inline:auto;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+#guitar #g-neck .hit{stroke:#fff3b0;stroke-width:6}
+@media(min-width:680px){#guitar .hero{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}
+#guitar .hero .t{grid-column:2;grid-row:1}
+#guitar .hero .n{grid-column:1;grid-row:1/3}
+#guitar .hero .c{grid-column:2}
+}
+#guitar #g-cs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+#guitar #g-cs button{padding:6px 2px;font-size:18px;font-weight:600;line-height:1.3}
+#guitar #g-cs small{display:block;font-size:13px;font-weight:400}
+#guitar #g-cinfo{min-height:78px}
+#guitar #g-err{background:var(--wood);color:var(--key);padding:10px 14px;border-radius:9px}
+#guitar nav{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--deep)}
+#guitar nav a{flex:none;color:var(--ink);text-decoration:none;padding:9px 12px;border-radius:9px;background:var(--bg)}
+</style>
+<section class="band" id="g-chord" style="padding-top:28px">
+<p id="g-err" role="alert" hidden></p>
+<div class="hero">
+<div class="t"><h1>民谣吉他</h1><p class="soft">手指横着划过琴弦就是扫弦，点格子能听单个音。没有吉他也能先玩。没声音就检查静音开关。</p></div>
+<div class="n"><svg id="g-neck" viewBox="0 0 320 350" role="img" aria-label="吉他指板，显示当前和弦指法"></svg></div>
+<div class="c"><div id="g-cs"></div><p id="g-cinfo" aria-live="polite"></p>
+<div class="row"><button class="go" id="g-strum">扫一下</button><button id="g-each">一根一根弹</button></div></div>
+</div>
+<div class="two" style="margin-top:28px"><div><h3 style="margin-top:0">怎么看这张图</h3><p>把吉他竖起来正对着你：最左是最粗的 6 弦，最右是最细的 1 弦，横线是品丝。红点是要按的位置，数字是手指：1 食指，2 中指，3 无名指，4 小指。<b>○</b> 空弦照弹，<b>×</b> 这根别弹。</p></div>
+<div><h3 style="margin-top:0">按不响、有杂音怎么办</h3><p>点"一根一根弹"，拿自己的吉他对着逐根比，找出哪根哑了。多半是三个原因：手指离品丝太远（要贴近靠琴身那侧的品丝），手指躺倒碰到了隔壁弦（要立起来用指尖按），拇指没在琴颈背后顶住。</p></div></div>
+</section>
+<nav aria-label="章节"><a href="#g-chord">和弦</a><a href="#g-tune">调音</a><a href="#g-right">右手</a><a href="#g-swap">换和弦</a><a href="#g-song">弹一首</a><a href="#g-plan">四周计划</a></nav>
+
+<style>
+#guitar #g-strs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#guitar #g-strs button{padding:6px 0;font-size:20px;font-weight:600;line-height:1.3}
+#guitar #g-strs small{display:block;font-size:13px;font-weight:400}
+#guitar #g-tmsg{min-height:52px}
+</style>
+<section class="band deep" id="g-tune">
+<h2>调音：每次弹之前先做</h2>
+<p>从粗到细，标准音是 E A D G B E。平时用手机调音器 App 最省事。下面这个小练习是训练耳朵，让你听得出"准"是什么感觉。</p>
+<div id="g-strs"></div>
+<h3>把走音的弦拧准</h3>
+<p class="soft">先选一根弦。两个音一起响时，如果听到"嗡——嗡——"的起伏，就是还没准。起伏越慢越接近，消失就是准了。</p>
+<div class="row"><button id="g-tref">标准音</button><button id="g-tyou">走音的弦</button><button class="go" id="g-tboth">一起响</button></div>
+<label for="g-tsl" style="display:block;margin-top:12px">拧弦钮：左边放松（变低），右边拧紧（变高）</label><input type="range" id="g-tsl" min="-60" max="60" step="1">
+<div class="row"><button id="g-tchk">我觉得准了，检查</button><button id="g-tnew">换一题</button></div><p id="g-tmsg" aria-live="polite" style="margin-top:10px"></p>
+</section>
+
+<style>
+#guitar .sl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-block:12px}
+#guitar .sl select{width:100%;padding:8px 6px;font-size:19px;font-weight:600;text-align:center;text-align-last:center}
+#guitar .sl .on{background:var(--wood);color:var(--key)}
+#guitar #g-pat{margin:14px auto;min-height:150px}
+#guitar .st{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+#guitar .st button{padding:4px 0;min-height:96px;line-height:1.3;font-size:16px}
+#guitar .st button svg{display:block;margin:0 auto 4px;width:22px;height:36px}
+#guitar .st button.off{background:transparent;box-shadow:inset 0 0 0 2px var(--up);color:var(--soft)}
+#guitar .st button.on{background:var(--wood);color:var(--key)}
+#guitar .st small{display:block;font-size:13px}
+#guitar .tab{display:block;width:100%;height:auto;max-width:640px}
+#guitar .now{display:flex;gap:24px;align-items:flex-end;margin-block:14px}
+#guitar .now div{text-align:center}
+#guitar .now svg{display:block;width:84px;margin:0 auto}
+#guitar .now div+div{opacity:.75}
+#guitar .now div+div svg{width:62px}
+#guitar .now b{font-size:22px}
+</style>
+<section class="band" id="g-right">
+<h2>右手：扫弦和分解</h2>
+<p>秘诀只有一个：<b>手一直匀速上下摆，像钟摆</b>，要出声时碰弦，不出声时从弦上空过去，手不能停。</p>
+<div class="row"><button data-mode="0">扫弦</button><button data-mode="1">分解和弦</button></div>
+<div class="row" id="g-pats" style="margin-top:10px"></div>
+<div id="g-pat"></div><p class="soft" id="g-pnote"></p>
+<h3>四个小节的和弦</h3><p class="soft" id="g-from" hidden>已经换成你在乐理那边拼的和弦。F 用的是简易按法。</p>
+<div class="row"><button data-p="G Em C D">G Em C D</button><button data-p="G D Em C">G D Em C</button><button data-p="Am F C G">Am F C G</button><button data-p="Em Em Am Am">Em Am 最轻松</button></div>
+<div class="sl" id="g-slots"></div>
+<div class="now" id="g-now"></div>
+<div class="row"><button class="go" id="g-play">开始伴奏</button></div>
+<div class="two" style="margin-top:14px"><div><label for="g-bpm">速度 <b id="g-bv"></b> BPM</label><input type="range" id="g-bpm" min="40" max="130"><p class="soft">先慢到能不断地弹完四小节，再每次加 5。</p></div>
+<div><label for="g-capo">变调夹 <b id="g-cv"></b></label><input type="range" id="g-capo" min="0" max="5"><p class="soft" id="g-cmsg"></p></div></div>
+</section>
+
+<style>
+#guitar #g-clock{font-size:64px;line-height:1;font-variant-numeric:tabular-nums;margin:14px auto}
+#guitar #g-cnt{width:84px;text-align:center;font-size:20px}
+#guitar .bar{display:flex;align-items:center;gap:10px;margin:6px 0}
+#guitar .bar i{display:block;height:20px;border-radius:5px;background:var(--wood)}
+</style>
+<section class="band deep" id="g-swap">
+<h2>一分钟换和弦</h2>
+<p>新手卡住的地方，多半在两个和弦之间，而不是和弦本身。拿起吉他，60 秒里来回换，每换一次扫一下，心里数次数。</p>
+<div class="row" id="g-pairs"></div>
+<div class="now" id="g-pnow"></div><p id="g-ptip"></p>
+<div class="two"><div><div id="g-clock" aria-live="off">60</div><button class="go" id="g-tgo">开始计时</button></div>
+<div><label for="g-cnt">这次换了几次？</label><div class="row"><button id="g-cm" aria-label="减一">−</button><input type="number" id="g-cnt" inputmode="numeric" min="0" max="200"><button id="g-cp" aria-label="加一">＋</button><button class="go" id="g-csave">记下来</button></div><div id="g-hist" style="margin-top:12px"></div></div></div>
+</section>
+
+<style>
+#guitar #g-sg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px auto;max-width:720px}
+#guitar #g-sg div{background:var(--up);border-radius:9px;padding:6px 4px;text-align:center;line-height:1.35}
+#guitar #g-sg b{display:block;font-size:20px;min-height:27px}
+#guitar #g-sg span{font-size:18px;letter-spacing:.3em;margin-right:-.3em}
+#guitar #g-sg .on{background:var(--wood);color:var(--key)}
+</style>
+<section class="band" id="g-song">
+<h2>弹一首：《小星星》</h2>
+<p>只用 G、C、D 三个和弦。上面是和弦，下面是简谱，每格两拍。最简单的弹法是每拍往下扫一次。</p>
+<div class="row"><button class="go" data-sg="2">旋律加伴奏</button><button data-sg="1">只要伴奏，我来唱</button><button data-sg="0">只要旋律</button><button id="g-sstop">停</button></div>
+<div id="g-sg"></div>
+<div class="now" id="g-snow"></div>
+<p class="soft">速度和变调夹沿用上面"右手"那一节的设置。想弹旋律的话：1 是 3 弦空弦，2 是 3 弦 2 品，3 是 2 弦空弦，4 是 2 弦 1 品，5 是 2 弦 3 品，6 是 1 弦空弦。</p>
+</section>
+
+<style>
+#guitar .wk{display:grid;gap:14px 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+#guitar .wk b{display:block;font-size:20px;color:var(--wood)}
+#guitar footer{padding:8px max(5vw,16px) 40px;font-size:14px;color:var(--soft)}
+#guitar footer a{color:inherit}
+</style>
+<section class="band deep" id="g-plan">
+<h2>前四周，每天 15 分钟</h2>
+<p>每天一点比周末猛练两小时有用。指尖会疼，通常几周后长出薄茧就好多了；如果是手腕疼或发麻，停下来休息，检查姿势，不要硬撑。</p>
+<div class="wk"><div><b>第 1 周</b>调音，Em 和 Am。每拍往下扫一次，换和弦不断拍。</div><div><b>第 2 周</b>加 C 和 G。练 Am 换 C、Em 换 G，扫弦改成"下 下上"。</div><div><b>第 3 周</b>加 D。用 G、C、D 弹完整首《小星星》，边弹边哼。</div><div><b>第 4 周</b>学万能扫弦和 53231323 分解，挑一首自己喜欢的四和弦歌。</div></div>
+<p style="margin-top:18px">F 先用简易版，大横按不用急着攻，很多人要练上几个月。左手指甲要剪短，不然按不实。</p>
+</section>
+<footer class="deep">乐器录音来自 <a href="https://github.com/nbrosowsky/tonejs-instruments">tonejs-instruments</a>（CC BY 3.0），做了裁剪、音量和音准调整。成绩和练习记录只存在这台设备的浏览器里。</footer>
+
+
+
+</main>
+
+<script>
+// Each half runs in its own scope; they talk through the window events switch-view and to-guitar.
+(()=>{
+const T=document.getElementById('theory'),U=document.getElementById('guitar'),pos=[0,0];let cur=0;
+const show=(n,keep)=>{if(n===cur)return;pos[cur]=scrollY;cur=n;dispatchEvent(new Event('switch-view'));T.hidden=!!n;U.hidden=!n;tt.setAttribute('aria-selected',!n);tg.setAttribute('aria-selected',!!n);try{localStorage.setItem('course-tab',n)}catch{}if(!keep)scrollTo({top:pos[n],behavior:'instant'})};
+const tt=document.getElementById('tt'),tg=document.getElementById('tg');tt.onclick=()=>show(0);tg.onclick=()=>show(1);
+addEventListener('to-guitar',()=>{show(1,true);document.getElementById('g-from').previousElementSibling.scrollIntoView({block:'start',behavior:'instant'})});
+const route=()=>{const e=location.hash.length>1&&document.getElementById(location.hash.slice(1));if(e){const n=U.contains(e)?1:T.contains(e)?0:-1;if(n>=0&&n!==cur){show(n,true);e.scrollIntoView()}return true}};
+addEventListener('hashchange',route);if(!route())try{if(localStorage.getItem('course-tab')==='1')show(1)}catch{}
+})();
+</script>
+<script>
+/* ===== 听懂音乐 ===== */
+(()=>{
+const $=i=>document.getElementById(i),ROOT=document.getElementById('theory'),all=(q,r=ROOT)=>[...r.querySelectorAll(q)],wait=(f,s)=>timers.push(setTimeout(f,Math.max(0,s*1000)));
+const ENV={"violin":[38,70,99,74,81,96,93,54,63,86,58,69,99,90,69,94,92,63,75,100,66,65,74,100,67,86,93,71,70,68,54,74,76,69,68,83,92,76,76,81],"cello":[14,29,45,59,66,69,72,80,81,81,82,91,90,82,87,93,91,81,85,92,86,79,91,95,91,92,100,98,88,92,95,88,86,98,99,86,94,99,91,92],"flute":[25,69,79,78,82,93,87,73,80,81,91,85,83,93,91,86,80,89,95,79,81,97,86,75,83,100,85,68,88,94,83,73,96,98,81,73,97,91,78,82],"clarinet":[10,52,69,70,76,78,78,78,80,80,84,87,89,89,87,86,87,89,91,93,95,97,97,96,94,93,91,91,92,94,98,100,100,99,97,96,95,96,96,96],"bassoon":[9,35,55,66,68,70,71,72,75,74,73,71,71,73,74,77,77,76,80,81,83,85,84,85,86,87,88,89,90,91,92,92,94,100,100,93,92,98,99,94],"trumpet":[47,83,80,99,97,93,96,100,96,96,90,89,84,73,71,69,70,71,71,68,66,64,62,62,58,55,57,56,55,61,63,56,53,50,43,40,51,43,34,43],"french-horn":[12,83,83,87,85,98,100,92,86,85,86,90,94,91,80,70,70,78,80,77,72,70,71,74,75,73,73,72,72,75,78,73,67,63,63,69,73,70,66,66],"trombone":[21,44,65,82,89,89,87,90,92,94,100,93,95,95,91,97,96,87,87,90,90,91,87,70,62,68,75,82,82,77,74,85,85,85,86,89,87,91,89,90],"xylophone":[100,82,68,54,44,36,29,24,19,16,13,11,8,7,6,5,4,3,2,2,2,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"guitar":[100,57,43,38,33,29,24,19,16,15,14,12,11,10,9,8,7,6,6,6,5,5,5,4,4,4,3,3,3,3,3,2,2,2,2,2,2,2,1,1],"piano":[100,92,93,84,80,76,73,68,65,62,59,55,52,49,46,44,41,39,37,35,33,31,30,28,26,25,23,22,21,20,19,18,17,16,15,15,14,13,12,12]};
+const I={ // name, family, base note, samples, clue
+violin:['小提琴','弦乐',72,[72,76,79],'高而亮，音会微微颤动，像人在唱'],
+cello:['大提琴','弦乐',48,[48,52,55],'低沉温厚，接近男声，能听到弓擦弦的质感'],
+flute:['长笛','木管',72,[72,76,81],'清亮、带气声，飘在高处'],
+clarinet:['单簧管','木管',60,[62,65],'圆润、平滑，几乎不颤，声音偏"空"'],
+bassoon:['大管','木管',48,[48,55],'低而干，带点嘟囔的鼻音，常演滑稽角色'],
+trumpet:['小号','铜管',60,[63,65,67],'明亮、尖锐、有金属光泽，像号令'],
+'french-horn':['圆号','铜管',53,[53,57,60],'柔和的铜管，像隔着山谷传来'],
+trombone:['长号','铜管',48,[46,50,53],'低而宽，有力，比圆号更直接'],
+guitar:['民谣吉他','弹拨',55,[55,57,59,60,62],'开头有手指拨弦的"啪"一下，然后带着木头共鸣慢慢变弱'],
+xylophone:['木琴','敲击',72,[72,79],'短促、清脆，敲一下马上就没了'],
+piano:['钢琴','敲击',60,[48,54,57,60,63,66,69,72,75],'开头清楚的"咚"，然后慢慢变弱。它有琴键，但声音是琴槌敲弦出来的']};
+const TUNE={'violin-76':18,'violin-79':7,'xylophone-72':11,'xylophone-79':15,'clarinet-65':6,'trumpet-65':5,'cello-52':-6};
+const NM=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],SOL={0:'do',2:'re',4:'mi',5:'fa',7:'sol',9:'la',11:'si'},JP={0:1,2:2,4:3,5:4,7:5,9:6,11:7},BLACK=[1,3,6,8,10];
+
+let S={bpm:96,meter:3,acc:true,song:0,prog:[0,4,5,3],mode:'pitch',st:{},mix:{}};
+try{S={...S,...JSON.parse(localStorage.getItem('music101')||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem('music101',JSON.stringify(S))}catch{}};
+
+/* ---------- sound ---------- */
+let ctx,out,timers=[],nodes=new Set(),ends=[],run=0;const raw={},buf={};
+const get=k=>raw[k]??=fetch('audio/'+k.replace('guitar-','g')+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{delete raw[k];throw e});
+function wake(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();const c=ctx.createDynamicsCompressor();out=ctx.createGain();out.gain.value=.9;out.connect(c);c.connect(ctx.destination)}if(ctx.state!=='running')ctx.resume()}
+async function ready(...ins){wake();try{await Promise.all(ins.flatMap(i=>I[i][3].map(async m=>{const k=i+'-'+m;buf[k]||=await ctx.decodeAudioData((await get(k)).slice(0))})));$('err').hidden=true;return true}catch{$('err').textContent='声音没加载出来，检查一下网络再点一次。';$('err').hidden=false;return false}}
+function note(i,m,t,d,g=1){const s=I[i][3].reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a),k=i+'-'+s,n=ctx.createBufferSource(),v=ctx.createGain(),rel=i==='piano'||i==='xylophone'||i==='guitar'?.25:.09;
+ n.buffer=buf[k];n.playbackRate.value=2**((m-s-(TUNE[k]||0)/100)/12);v.gain.setValueAtTime(g,t);v.gain.setValueAtTime(g,t+d);v.gain.linearRampToValueAtTime(0,t+d+rel);n.connect(v);v.connect(out);n.start(t);n.stop(t+d+rel+.02);
+ const o={n,v};nodes.add(o);n.onended=()=>nodes.delete(o)}
+function click(t,hi){const o=ctx.createOscillator(),v=ctx.createGain();o.frequency.value=hi?1500:950;v.gain.setValueAtTime(hi?.5:.25,t);v.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(v);v.connect(out);o.start(t);o.stop(t+.07)}
+function stop(){run++;timers.forEach(clearTimeout);timers=[];if(ctx)for(const o of nodes){try{o.v.gain.cancelScheduledValues(0);o.v.gain.setTargetAtTime(0,ctx.currentTime,.02);o.n.stop(ctx.currentTime+.1)}catch{}}nodes.clear();ends.forEach(f=>f());ends=[];all('.kb .on,.fam .on,.cmp .on,#slots .on,#dots .on').forEach(e=>e.classList.remove('on'))}
+// ns: [[midi or [midis], beats]...]; returns seconds
+async function seq(i,ns,{bpm=112,kb,end,g=1}={}){stop();const id=run;if(!await ready(i)||id!==run)return 0;const t0=ctx.currentTime+.08;let t=0;for(const[m,b]of ns){const d=b*60/bpm,ms=[].concat(m);ms.forEach(x=>note(i,x,t0+t,d*.92,g/Math.sqrt(ms.length)));if(kb){const T=t;wait(()=>light(kb,ms),T+.08);wait(()=>light(kb,[]),T+d*.9+.08)}t+=d}if(end)wait(end,t+.15);return t}
+
+/* ---------- keyboards ---------- */
+const light=(h,ms)=>all('button',h).forEach(b=>b.classList.toggle('on',ms.includes(+b.dataset.n)));
+function kb(h,lo,hi,label,cb){const ws=[];for(let m=lo;m<=hi;m++)if(!BLACK.includes(m%12))ws.push(m);let s='',seen=0;
+ for(let m=lo;m<=hi;m++){const p=m%12;if(BLACK.includes(p))s+=`<button class="b" data-n="${m}" aria-label="${NM[p]}" style="width:${62/ws.length}%;left:${(seen-.31)*100/ws.length}%"></button>`;else{seen++;s+=`<button class="w" data-n="${m}">${label(p)}</button>`}}
+ h.innerHTML=s;const hit=b=>{const m=+b.dataset.n;cb(m)};h.onpointerdown=e=>{const b=e.target.closest('button');if(b)hit(b)};h.onclick=e=>{if(e.detail===0){const b=e.target.closest('button');if(b)hit(b)}}}
+async function press(h,m){if(ends.length)stop();if(!await ready('piano'))return;note('piano',m,ctx.currentTime+.005,.8);const b=h.querySelector(`[data-n="${m}"]`);b.classList.add('on');setTimeout(()=>b.classList.remove('on'),260)}
+
+/* ---------- 1 pitch + song ---------- */
+const SONGS=[['欢乐颂',[[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1],[64,1.5],[62,.5],[62,2]]],['小星星',[[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2]]]];
+let pos=0;const K1=$('kb1');
+function drawSong(){const s=SONGS[S.song][1];$('jp').innerHTML=s.map(([m],i)=>`<span class="${i<pos?'did':i===pos?'cur':''}">${JP[m%12]}</span>`).join('');all('.next',K1).forEach(e=>e.classList.remove('next'));if(s[pos])K1.querySelector(`[data-n="${s[pos][0]}"]`).classList.add('next');all('[data-song]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.song===S.song))}
+kb(K1,60,76,p=>`<span>${SOL[p]}</span>`,m=>{press(K1,m);const p=m%12,hz=Math.round(440*2**((m-69)/12)),s=SONGS[S.song][1];
+ $('read').innerHTML=SOL[p]?`<b>${SOL[p]}</b>音名 ${NM[p]}，简谱 ${JP[p]}${m>=72?'（高八度）':''}。空气每秒振动约 ${hz} 次。`:`<b>${NM[p]}</b>黑键，比左边的白键高半个音。每秒振动约 ${hz} 次。`;
+ if(m>=72&&SOL[p]&&m<=76)$('read').append(' 和低处的同名键，振动正好差一倍，所以听着像"同一个音"。');
+ if(s[pos]){if(m===s[pos][0]){pos++;$('songmsg').textContent=pos===s.length?`弹完了！这就是《${SONGS[S.song][0]}》的开头。`:pos===1?'对，继续找下一个红点。':$('songmsg').textContent;if(pos>1&&pos<s.length)$('songmsg').textContent=`还剩 ${s.length-pos} 个音。`}else if(pos)$('songmsg').textContent='不是这个，看看红点在哪。';drawSong()}});
+all('[data-song]').forEach(b=>b.onclick=()=>{stop();S.song=+b.dataset.song;pos=0;save();drawSong()});
+$('hear').onclick=()=>seq('piano',SONGS[S.song][1],{kb:K1});$('again').onclick=()=>{stop();pos=0;$('songmsg').textContent='从第一个红点开始。';drawSong()};drawSong();
+
+/* ---------- 2 beat ---------- */
+let taps=[],beating=false;
+function drawBeat(){$('dots').innerHTML=Array.from({length:S.meter},(_,i)=>`<i>${i+1}</i>`).join('');all('[data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===S.meter));$('bpm').value=S.bpm;$('bv').textContent=S.bpm;$('bacc').setAttribute('aria-pressed',S.acc);$('bgo').textContent=beating?'停止':'开始'}
+async function beat(){stop();const id=run;if(!await ready('piano')||id!==run)return;beating=true;ends.push(()=>{beating=false;drawBeat()});drawBeat();let n=0,t=ctx.currentTime+.1;
+ (function tick(){while(t<ctx.currentTime+.25){const k=n%S.meter,bar=Math.floor(n/S.meter)%4,c=[[48,64,67],[53,65,69],[55,65,71],[48,64,67]][bar];click(t,!k);
+  if(S.acc){const d=60/S.bpm*.7;if(!k)note('piano',c[0],t,d*1.3,.9);else if(S.meter<4||k!==2){note('piano',c[1],t,d*.6,.38);note('piano',c[2],t,d*.6,.38)}else note('piano',c[0],t,d,.55)}
+  wait(()=>all('#dots i').forEach((e,i)=>e.classList.toggle('on',i===k)),t-ctx.currentTime);t+=60/S.bpm;n++}if(timers.length>400)timers=timers.slice(-60);wait(tick,.06)})()}
+$('bgo').onclick=()=>beating?stop():beat();
+all('[data-m]').forEach(b=>b.onclick=()=>{S.meter=+b.dataset.m;save();drawBeat();beat()});
+$('bacc').onclick=()=>{S.acc=!S.acc;save();drawBeat()};$('bpm').oninput=e=>{S.bpm=+e.target.value;taps=[];$('bv').textContent=S.bpm;save()};
+const tap=()=>{const n=performance.now();if(taps.length&&n-taps.at(-1)>2500)taps=[];taps.push(n);taps=taps.slice(-9);if(taps.length<5){$('tapmsg').textContent=`继续，再按 ${5-taps.length} 下。`;return}
+ const g=taps.slice(1).map((x,i)=>x-taps[i]),a=g.reduce((x,y)=>x+y)/g.length,sd=Math.sqrt(g.reduce((x,y)=>x+(y-a)**2,0)/g.length)/a*100,b=Math.round(6e4/a);
+ $('tapmsg').textContent=`你拍出来是每分钟 ${b} 下${beating?`，目标 ${S.bpm}，${Math.abs(b-S.bpm)<=3?'跟上了':b>S.bpm?'偏快':'偏慢'}`:''}。${sd<5?'间隔很稳。':sd<10?'间隔基本稳，偶尔晃一下。':'间隔忽长忽短，试着用脚先踩住拍子。'}`};
+$('tap').onpointerdown=tap;$('tap').onclick=e=>{if(e.detail===0)tap()};drawBeat();
+
+/* ---------- 3 major / minor ---------- */
+const K2=$('kb2'),flat=m=>m===64||m===69?m-1:m,lab=p=>`<span>${SOL[p]}</span>`;kb(K2,60,72,lab,m=>press(K2,m));
+all('[data-mood]').forEach(b=>b.onclick=()=>seq('piano',SONGS[1][1].map(([m,d])=>[+b.dataset.mood?flat(m):m,d]),{bpm:104,kb:K2}));
+all('[data-tri]').forEach(b=>b.onclick=()=>{const c=[60,64-b.dataset.tri,67];seq('piano',[...c.map(m=>[m,1]),[c,3]],{kb:K2})});
+
+/* ---------- 4 chords ---------- */
+const CH=[['C',[60,64,67],'大 · 到家'],['Dm',[62,65,69],'小 · 柔和'],['Em',[64,67,71],'小 · 朦胧'],['F',[65,69,72],'大 · 展开'],['G',[67,71,74],'大 · 悬着'],['Am',[69,72,76],'小 · 忧郁']],K3=$('kb3');let sel=0,looping=false;
+kb(K3,60,76,lab,m=>press(K3,m));$('cs').innerHTML=CH.map((c,i)=>`<button data-c="${i}"><b>${c[0]}</b><small>${c[2]}</small></button>`).join('');
+const low=c=>c[1][0]>=65?c[1][0]-24+(c[1][0]-24<48?12:0):c[1][0]-12;
+function drawSlots(on=-1){$('slots').innerHTML=S.prog.map((c,i)=>`<button data-s="${i}" class="${i===sel?'sel':''} ${i===on?'on':''}" aria-label="第 ${i+1} 格 ${CH[c][0]}">${CH[c][0]}</button>`).join('');$('cgo').textContent=looping?'停止':'循环播放'}
+all('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;S.prog[sel]=i;sel=(sel+1)%4;save();if(!looping){seq('piano',[[CH[i][1],2.5]],{kb:K3,g:1.3})}drawSlots()});
+$('slots').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.s;drawSlots()}};
+async function loop(){stop();const id=run;if(!await ready('piano')||id!==run)return;looping=true;ends.push(()=>{looping=false;drawSlots()});let n=0,t=ctx.currentTime+.1;const q=60/92;
+ (function tick(){while(t<ctx.currentTime+.3){const k=n%4,c=CH[S.prog[k]];note('piano',low(c),t,q*3.6,.8);[0,1,2,1,2,1,2,1].forEach((x,j)=>note('piano',c[1][x],t+j*q/2,q*.8,j?.4:.5));wait(()=>{drawSlots(k);light(K3,c[1])},t-ctx.currentTime);t+=q*4;n++}wait(tick,.1)})()}
+$('cgo').onclick=()=>looping?stop():loop();all('[data-p]').forEach(b=>b.onclick=()=>{S.prog=b.dataset.p.split(' ').map(Number);sel=0;save();drawSlots();loop()});
+$('togtr').onclick=()=>dispatchEvent(new CustomEvent('to-guitar',{detail:S.prog.map(c=>CH[c][0])}));
+all('[data-end]').forEach(b=>b.onclick=()=>{const v=[[60,64,67],[60,65,69],[59,62,67],[60,64,67]];seq('piano',v.slice(0,3+ +b.dataset.end).map((c,i,a)=>[[...c,[48,53,55,48][i]],i===a.length-1?3:1.5]),{bpm:92,g:1.4})});drawSlots();
+
+/* ---------- 5 instruments ---------- */
+const PH=[[4,1],[4,1],[5,1],[7,1],[7,1],[5,1],[4,1],[2,1],[0,2.4]],phrase=(i,p=PH)=>p.map(([d,b])=>[I[i][2]+d,b]),spd=132;
+const wave=e=>{const n=e.length-1,x=i=>(i/n*100).toFixed(1);return`<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20${e.map((v,i)=>`L${x(i)} ${(20-v*.19-.3).toFixed(1)}`).join('')}${e.map((v,i)=>[i,v]).reverse().map(([i,v])=>`L${x(i)} ${(20+v*.19+.3).toFixed(1)}`).join('')}Z"/></svg>`};
+const FA={弦乐:'用弓拉出来，音能一直连着',木管:'吹出来，声音相对细，常独自唱一段',铜管:'吹出来，明亮厚实，场面大时靠它',弹拨:'手指或拨片拨响，松手后自己变弱',敲击:'敲出来，开头最响，然后变弱'};
+$('fams').innerHTML=Object.entries(FA).map(([f,d])=>`<h3>${f}<span class="soft" style="font-weight:400;font-size:15px">　${d}</span></h3><div class="fam">${Object.entries(I).filter(([,v])=>v[1]===f).map(([k,v])=>`<button data-i="${k}"><b>${v[0]}</b><span>${v[4]}</span>${wave(ENV[k])}</button>`).join('')}</div>`).join('');
+const playI=async(k,el)=>{const p=seq(k,phrase(k),{bpm:spd,end:()=>el.classList.remove('on')});el.classList.add('on');await p};
+all('[data-i]').forEach(b=>b.onclick=()=>playI(b.dataset.i,b));
+const CMP=[['guitar','piano','都是先响后弱。吉他开头是拨弦的"啪"，声音薄一点；钢琴开头是"咚"，更圆更厚。'],['flute','violin','都很高。长笛有气声、音头柔；小提琴有弓擦弦的沙沙感，颤动更明显。'],['trumpet','clarinet','音区一样。小号尖而亮；单簧管圆，边缘是软的。'],['cello','bassoon','都低。大提琴声音连、有厚度；大管更干，每个音的开头像"嘟"。'],['french-horn','trombone','都是铜管。圆号像蒙了一层雾；长号更直、更硬。']];
+$('cmp').innerHTML=CMP.map(([a,b,t])=>`<div><div class="row"><button data-x="${a}">${I[a][0]}</button><button data-x="${b}">${I[b][0]}</button></div><p>${t}</p></div>`).join('');
+all('[data-x]').forEach(b=>b.onclick=()=>playI(b.dataset.x,b));
+
+/* ---------- 6 quiz ---------- */
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],mixUp=a=>{a=[...a];for(let i=a.length-1;i;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const FR=[[[0,1],[2,1],[4,1],[7,2.4]],[[7,1],[5,1],[4,1],[2,1],[0,2.4]],[[0,1],[4,1],[7,1],[4,1],[0,2.4]],PH],ks=Object.keys(I);let streak=0,q=null,last='';
+const nm=k=>I[k]?.[0]||k;
+const MODES={
+pitch:['谁更高','两个音，哪个更高？',()=>{const gap=Math.max(1,7-Math.floor(streak/2)),a=60+rnd(9),up=rnd(2);return{opts:['第一个更高','第二个更高'],a:up?'第二个更高':'第一个更高',play:()=>seq('piano',up?[[a,1.4],[a+gap,2]]:[[a+gap,1.4],[a,2]]),why:`两个音相差 ${gap} 个琴键（黑白都算）。连对越多，差距越小。`}}],
+meter:['几拍一组','这段是 3 拍一组还是 4 拍一组？',()=>{const m=pick([3,4]),b=pick([104,120,136]);return{opts:['3 拍一组','4 拍一组'],a:m+' 拍一组',play:async()=>{stop();const id=run;if(!await ready('piano')||id!==run)return;const t=ctx.currentTime+.1,d=60/b;for(let n=0;n<m*4;n++){const k=n%m;if(!k)note('piano',[48,53,55,48][n/m],t+n*d,d,1);else{note('piano',64,t+n*d,d*.4,.35);note('piano',67,t+n*d,d*.4,.35)}}},why:'找最低最重的那一下，数到下一次它出现，就是一组。'}}],
+mood:['大调小调','这个和弦是大（明亮）还是小（暗）？',()=>{const r=57+rnd(8),mi=rnd(2),c=[r,r+4-mi,r+7];return{opts:['大，明亮','小，偏暗'],a:mi?'小，偏暗':'大，明亮',play:()=>seq('piano',[...c.map(m=>[m,.8]),[c,3]],{g:1.2}),why:'区别只在中间那个音，小的比大的低一个键。'}}],
+fam:['哪个家族','这是哪一类乐器？',()=>{const f=pick(Object.keys(FA)),k=pick(ks.filter(x=>I[x][1]===f)),p=pick(FR);return{opts:Object.keys(FA),a:f,k,play:()=>seq(k,phrase(k,p),{bpm:spd}),why:`这是${I[k][0]}：${I[k][4]}。`}}],
+inst:['哪件乐器','这是什么乐器？',()=>{let k;do k=pick(ks);while(k===last);last=k;const p=pick(FR),near=mixUp(ks.filter(x=>x!==k)).sort((a,b)=>(Math.abs(I[a][2]-I[k][2])>5)-(Math.abs(I[b][2]-I[k][2])>5));return{opts:mixUp([k,near[0],near[1],near.at(-1)]),a:k,k,play:()=>seq(k,phrase(k,p),{bpm:spd}),why:`${I[k][0]}：${I[k][4]}。`}}]};
+if(!MODES[S.mode])S.mode='pitch';
+$('qm').innerHTML=Object.entries(MODES).map(([k,v])=>`<button data-q="${k}">${v[0]}</button>`).join('');
+function nums(){const s=S.st[S.mode]||[0,0];$('n1').textContent=streak;$('n2').textContent=s[0];$('n3').textContent=s[1];const w=Object.entries(S.mix).sort((a,b)=>b[1]-a[1]).slice(0,3);$('weak').textContent=w.length?'你最容易混的：'+w.map(([p,n])=>p.split('|').map(nm).join(' 和 ')+`（${n} 次）`).join('，')+'。':''}
+function ask(auto){stop();q=MODES[S.mode][2]();q.done=false;q.heard=false;$('qq').textContent=MODES[S.mode][1];$('qmsg').textContent='';$('qcmp').innerHTML='';$('qnext').hidden=true;$('qplay').textContent='播放题目';
+ all('[data-q]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===S.mode));$('qopts').innerHTML=q.opts.map(o=>`<button data-o="${o}">${nm(o)}</button>`).join('');nums();if(auto)hearQ()}
+const hearQ=()=>{q.heard=true;$('qplay').textContent='再听一遍';q.play()};
+$('qplay').onclick=hearQ;$('qnext').onclick=()=>ask(true);all('[data-q]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.q;streak=0;save();ask(false)});
+$('qopts').onclick=e=>{const b=e.target.closest('button');if(!b||q.done)return;if(!q.heard){$('qmsg').textContent='先播放题目再选。';return}q.done=true;const o=b.dataset.o,ok=o===q.a,s=S.st[S.mode]||=[0,0];s[1]++;if(ok){s[0]++;streak++}else{streak=0;b.classList.add('no');if(S.mode==='inst'){const p=[o,q.a].sort().join('|');S.mix[p]=(S.mix[p]||0)+1}}
+ all('#qopts button').forEach(x=>{x.disabled=true;if(x.dataset.o===q.a)x.classList.add('yes')});$('qmsg').textContent=(ok?'对了。':`答案是"${nm(q.a)}"。`)+q.why;$('qnext').hidden=false;
+ if(!ok&&S.mode==='inst'){$('qcmp').innerHTML=`<span>对着听：</span>`+[q.a,o].map(k=>`<button data-r="${k}">${nm(k)}</button>`).join('');all('[data-r]').forEach(x=>x.onclick=()=>seq(x.dataset.r,phrase(x.dataset.r),{bpm:spd}))}save();nums()};
+$('qreset').onclick=()=>{S.st={};S.mix={};streak=0;save();nums()};ask(false);
+addEventListener('switch-view',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+Object.entries(I).sort(([a],[b])=>(b==='piano')-(a==='piano')).forEach(([i,v])=>v[3].forEach(m=>get(i+'-'+m).catch(()=>{})));
+})();
+</script>
+<script>
+/* ===== 民谣吉他 ===== */
+(()=>{
+const $=i=>document.getElementById('g-'+i),ROOT=document.getElementById('guitar'),all=(q,r=ROOT)=>[...r.querySelectorAll(q)];
+const OPEN=[40,45,50,55,59,64],SM=[40,42,44,46,48,50,52,55,57,59,60,62,64,66,68,70,72,74],NM=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+// frets and fingers listed from string 6 to string 1; -1 = not played
+const C={Em:[[0,2,2,0,0,0],[0,2,3,0,0,0],'只要两根手指，六根弦全弹，最适合当第一个和弦。'],
+Am:[[-1,0,2,2,1,0],[0,0,2,3,1,0],'从 5 弦开始扫。形状和 E 一样，只是整体往细弦挪了一根。'],
+C:[[-1,3,2,0,1,0],[0,3,2,0,1,0],'从 5 弦开始扫。无名指要伸得开，食指立起来，别碰到 1 弦。'],
+G:[[3,2,0,0,0,3],[2,1,0,0,0,3],'六根弦全弹，声音最饱满。也可以改用无名指、中指、小指按，换到 C 会更顺。'],
+D:[[-1,-1,0,2,3,2],[0,0,0,1,3,2],'只弹细的四根弦。扫的时候从 4 弦起，别带到 5、6 弦。'],
+E:[[0,2,2,1,0,0],[0,2,3,1,0,0],'六根弦全弹，明亮有力。'],
+A:[[-1,0,2,2,2,0],[0,0,1,2,3,0],'三根手指挤在同一品，尽量往品丝那边靠。'],
+Dm:[[-1,-1,0,2,3,1],[0,0,0,2,3,1],'和 D 很像，但暗一些。从 4 弦开始扫。'],
+F:[[-1,-1,3,2,1,1],[0,0,3,2,1,1],'这是简易 F：食指放平，同时按住 1、2 弦。只弹细的四根弦。'],
+Bm:[[-1,-1,4,4,3,2],[0,0,3,4,2,1],'简易 Bm，只弹细的四根弦。D 调的歌里常见，不急着学。']};
+const root=c=>C[c][0].findIndex(f=>f>=0),WHO=['','食指','中指','无名指','小指'];
+let S={ch:'Em',mode:0,sp:1,pp:0,cus:'DxDUxUDU',prog:['G','Em','C','D'],bpm:72,capo:0,pair:0,rec:{},ts:5,off:-34,sl:0,cnt:20};
+try{S={...S,...JSON.parse(localStorage.getItem('guitar101')||'{}')}}catch{}
+if(!C[S.ch])S.ch='Em';S.prog=S.prog.map(c=>C[c]?c:'G');const save=()=>{try{localStorage.setItem('guitar101',JSON.stringify(S))}catch{}};
+
+/* ---------- sound ---------- */
+let ctx,out,timers=[],ends=[],run=0,vo={};const raw={},buf={};
+const get=m=>raw[m]??=fetch(`audio/g${m}.mp3`).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).catch(e=>{delete raw[m];throw e});
+function wake(){if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();const c=ctx.createDynamicsCompressor();out=ctx.createGain();out.gain.value=.75;out.connect(c);c.connect(ctx.destination)}if(ctx.state!=='running')ctx.resume()}
+let loading;function ready(){wake();return loading??=Promise.all(SM.map(async m=>{buf[m]||=await ctx.decodeAudioData((await get(m)).slice(0))})).then(()=>($('err').hidden=true,true),()=>{loading=null;$('err').textContent='声音没加载出来，检查一下网络再点一次。';$('err').hidden=false;return false})}
+const cut=(o,t)=>{try{o.v.gain.setTargetAtTime(0,t,.012);o.n.stop(t+.1)}catch{}};
+// one voice per string, so a new note silences the old one as on a real guitar
+function pluck(id,m,t,g=.6,cents=0){const s=SM.reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a),n=ctx.createBufferSource(),v=ctx.createGain();n.buffer=buf[s];n.playbackRate.value=2**((m-s+cents/100)/12);v.gain.value=g;n.connect(v);v.connect(out);if(vo[id])cut(vo[id],t);n.start(t);vo[id]={n,v}}
+const wait=(f,t)=>{timers.push(setTimeout(f,Math.max(0,(t-ctx.currentTime)*1000)));if(timers.length>600)timers=timers.slice(-200)};
+function stop(){run++;timers.forEach(clearTimeout);timers=[];if(ctx)Object.values(vo).forEach(o=>cut(o,ctx.currentTime));vo={};const e=ends;ends=[];e.forEach(f=>f())}
+async function begin(){stop();const id=run;return await ready()&&id===run}
+function strum(c,t,up,g=.55,capo=0,show){const f=C[c][0];let ss=[0,1,2,3,4,5].filter(i=>f[i]>=0);if(up)ss=ss.slice(-4).reverse();ss.forEach((s,k)=>{const T=t+k*(up?.011:.016);pluck(s,OPEN[s]+f[s]+capo,T,g*(up?.75:1));if(show)wait(()=>hit(s),T)})}
+
+/* ---------- chord drawings ---------- */
+const X=i=>35+50*i,FY=[58,132,202,268,330];
+function drawNeck(){const[f,g]=C[S.ch];let s=`<path d="M8 0H312V58H8Z" fill="#c98a4b"/><path d="M8 52H312V62H8Z" fill="#fff6e4"/><path d="M8 62H312V350H8Z" fill="#4b2415"/><path d="M8 62H30V350H8Z" fill="#5e3020"/><circle cx="160" cy="235" r="9" fill="#d9c7a8"/>`;
+ s+=FY.slice(1).map(y=>`<path d="M8 ${y}H312" stroke="#d5d9de" stroke-width="4"/>`).join('');
+ s+=OPEN.map((_,i)=>`<path id="g-s${i}" d="M${X(i)} 34V350" stroke="${i<3?'#d9a566':'#e9edf2'}" stroke-width="${5-i*.75}"/>`).join('');
+ s+=OPEN.map((_,i)=>`<text x="${X(i)}" y="24" text-anchor="middle" font-size="19" font-weight="700" fill="#33180c">${f[i]<0?'×':f[i]?'':'○'}</text>`).join('');
+ if(S.ch==='F')s+=`<path d="M${X(4)} 97H${X(5)}" stroke="#e8402f" stroke-width="38" stroke-linecap="round"/>`;
+ s+=f.map((v,i)=>{if(v<=0)return'';const y=(FY[v-1]+FY[v])/2+3;return`<circle cx="${X(i)}" cy="${y}" r="20" fill="#e8402f"/><text x="${X(i)}" y="${y+7}" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">${g[i]}</text>`}).join('');
+ $('neck').innerHTML=s;$('neck').setAttribute('aria-label',S.ch+' 和弦指法');
+ $('cs').innerHTML=Object.keys(C).map(c=>`<button data-c="${c}" aria-pressed="${c===S.ch}">${c}<small>${c==='F'||c==='Bm'?'简易':c.endsWith('m')?'小':'大'}</small></button>`).join('');
+ const how=f.map((v,i)=>v>0?`${WHO[g[i]]} ${6-i} 弦 ${v} 品`:'').filter(Boolean).join('，');$('cinfo').innerHTML=`<b>${S.ch}</b>　${C[S.ch][2]}<br><span class="soft">${how}</span>`}
+const hit=s=>{const e=$('s'+s);if(e){e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),220)}};
+const mini=c=>{const[f,g]=C[c],x=i=>10+12*i;return`<svg viewBox="0 0 80 86" aria-hidden="true"><path d="M10 16H70" stroke="currentColor" stroke-width="4"/>${[1,2,3,4].map(i=>`<path d="M10 ${16+i*17}H70" stroke="currentColor" opacity=".6"/>`).join('')}${f.map((v,i)=>`<path d="M${x(i)} 16V84" stroke="currentColor" opacity=".8"/>`+(v>0?`<circle cx="${x(i)}" cy="${7.5+v*17}" r="6.4" fill="#e8402f"/><text x="${x(i)}" y="${11+v*17}" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">${g[i]}</text>`:`<text x="${x(i)}" y="11" font-size="11" text-anchor="middle" fill="currentColor">${v?'×':'○'}</text>`)).join('')}</svg>`};
+const pairView=(a,b,l=['现在','下一个'])=>`<div>${l[0]}${mini(a)}<b>${a}</b></div><div>${l[1]}${mini(b)}<b>${b}</b></div>`;
+async function hearChord(){if(await begin())strum(S.ch,ctx.currentTime+.03,false,.6,0,true)}
+$('cs').onclick=e=>{const b=e.target.closest('button');if(b){S.ch=b.dataset.c;save();drawNeck();hearChord()}};$('strum').onclick=hearChord;
+$('each').onclick=async()=>{if(!await begin())return;const f=C[S.ch][0];let t=ctx.currentTime+.05;f.forEach((v,s)=>{if(v<0)return;pluck(s,OPEN[s]+v,t,.7);wait(()=>hit(s),t);t+=.75})};
+const at=e=>{const r=$('neck').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320,y=(e.clientY-r.top)/r.height*350;return{s:Math.max(0,Math.min(5,Math.round((x-35)/50))),f:y<58?0:Math.max(1,FY.findIndex(v=>y<v)<0?4:FY.findIndex(v=>y<v))}};
+let dr=null,moved=false;const one=async(s,m)=>{if(await ready()){pluck(s,m,ctx.currentTime+.005,.65);hit(s)}};
+$('neck').onpointerdown=e=>{dr=at(e).s;moved=false;wake()};addEventListener('pointerup',()=>dr=null);addEventListener('pointercancel',()=>dr=null);
+$('neck').onpointermove=e=>{if(dr===null)return;const s=at(e).s;while(dr!==s){if(!moved){moved=true;const v=C[S.ch][0][dr];if(v>=0)one(dr,OPEN[dr]+v)}dr+=Math.sign(s-dr);const v=C[S.ch][0][dr];if(v>=0)one(dr,OPEN[dr]+v)}};
+$('neck').onclick=e=>{if(moved){moved=false;return}const p=at(e),m=OPEN[p.s]+p.f;one(p.s,m);$('cinfo').innerHTML=`<b>${NM[m%12]}</b>　${6-p.s} 弦${p.f?` ${p.f} 品`:'空弦'}。每往琴身方向走一品，音高半个音，相当于钢琴上挪一个键。`};drawNeck();
+
+/* ---------- tuning ---------- */
+const newOff=()=>{S.off=(Math.random()<.5?-1:1)*(18+Math.floor(Math.random()*38));S.sl=0;save();$('tsl').value=0;$('tmsg').textContent=''};
+const strs=()=>$('strs').innerHTML=OPEN.map((m,i)=>`<button data-t="${i}" aria-pressed="${i===S.ts}">${NM[m%12]}<small>${6-i} 弦</small></button>`).join('');
+const tp=async(a,b)=>{if(!await begin())return;const t=ctx.currentTime+.03,m=OPEN[S.ts];if(a)pluck('ref',m,t,.55);if(b)pluck('you',m,t,.55,S.off+S.sl)};
+strs();$('tsl').value=S.sl;$('strs').onclick=e=>{const b=e.target.closest('button');if(b){S.ts=+b.dataset.t;newOff();strs();tp(1,0)}};
+$('tref').onclick=()=>tp(1,0);$('tyou').onclick=()=>tp(0,1);$('tboth').onclick=()=>tp(1,1);$('tnew').onclick=()=>{newOff();tp(1,1)};
+$('tsl').oninput=e=>{S.sl=+e.target.value;save()};$('tsl').onchange=()=>tp(1,1);
+$('tchk').onclick=()=>{const c=S.off+S.sl,a=Math.abs(c);$('tmsg').textContent=a<=4?'准了。这就是合在一起、不再起伏的感觉。':`还${c<0?'偏低':'偏高'}，${a<=12?'已经很接近，再动一点点':'差得还比较多'}（${a} 音分，100 音分是一品）。往${c<0?'右':'左'}拧。`};
+
+/* ---------- right hand ---------- */
+const SP=[['每拍一下','DxDxDxDx','第一周就用它。每拍往下扫一次，回来时不碰弦。'],['下 下上','DxDUDxDU','读作"下、下上，下、下上"。多数中速歌都能用。'],['万能扫弦','DxDUxUDU','读作"下、下上、上下上"。第 3 拍的下扫是空的，手照样往下摆，这是最容易乱的地方。'],['自己编','','点格子开关。双数格永远是上，单数格永远是下，因为手在匀速摆。']];
+const PP=[['53231323',[0,3,2,3,1,3,2,3],'右手拇指弹低音，食指 3 弦，中指 2 弦，无名指 1 弦。开头那个低音随和弦变：C、Am 是 5 弦，G、Em 是 6 弦，D 是 4 弦。'],['532123',[0,3,2,1,2,3],'六个音一组，摇晃的感觉，适合慢歌。每个音时值相同。']];
+let playing=false,bar=0;const patS=()=>S.sp===3?S.cus:SP[S.sp][1],len=()=>S.mode?PP[S.pp][1].length:8;
+const arrow=d=>`<svg viewBox="0 0 22 36" aria-hidden="true"><path d="${d==='D'?'M11 2V32M3 23L11 33L19 23':'M11 34V4M3 13L11 3L19 13'}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function drawPat(){all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===S.mode));const L=S.mode?PP:SP,k=S.mode?S.pp:S.sp;$('pats').innerHTML=L.map((p,i)=>`<button data-k="${i}" aria-pressed="${i===k}">${p[0]}</button>`).join('');$('pnote').textContent=L[k][2]+(S.mode?' 上面是六线谱：六条线是六根弦，最上面是最细的 1 弦，数字是按第几品，0 是空弦。':' 注意：六线谱上的扫弦箭头通常反着画，谱上朝上的箭头表示往下扫，因为谱子最上面是最细的弦。这里的箭头画的是手的方向。');drawBar(0)}
+function drawBar(b){bar=b;const c=S.prog[b];if(S.mode){const p=PP[S.pp][1],w=320/(p.length+.7),x=i=>w*(i+1),y=s=>16+s*20;$('pat').innerHTML=`<svg class="tab" viewBox="0 0 330 136" role="img" aria-label="${c} 的分解和弦六线谱"><rect id="g-cur" x="-60" y="2" width="${w*.86}" height="128" rx="6" fill="#f0bd7c" opacity=".35"/>${[0,1,2,3,4,5].map(s=>`<path d="M4 ${y(s)}H326" stroke="#cfe0f5" stroke-width="1.3"/>`).join('')}${p.map((q,i)=>{const s=q?6-q:root(c),v=C[c][0][s];return`<rect x="${x(i)-9}" y="${y(5-s)-10}" width="18" height="20" fill="#1c4780"/><text x="${x(i)}" y="${y(5-s)+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${v}</text>`}).join('')}</svg>`}
+ else $('pat').innerHTML=`<div class="st">${[...patS()].map((d,i)=>`<button data-j="${i}" class="${d==='x'?'off':''}" aria-label="第 ${i+1} 格 ${d==='x'?'空':d==='D'?'下':'上'}">${d==='x'?'<svg></svg>':arrow(d)}${d==='x'?'空':d==='D'?'下':'上'}<small>${i%2?'嗒':i/2+1}</small></button>`).join('')}</div>`;
+ $('now').innerHTML=pairView(c,S.prog[(b+1)%4]);all('#g-slots select').forEach((e,i)=>e.classList.toggle('on',playing&&i===b))}
+const mark=j=>{if(S.mode){const w=320/(len()+.7);$('cur')?.setAttribute('x',w*(j+1)-w*.43)}else all('#g-pat button').forEach((b,i)=>b.classList.toggle('on',i===j))};
+$('pat').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const j=+b.dataset.j,a=[...patS()];a[j]=a[j]==='x'?(j%2?'U':'D'):'x';S.cus=a.join('');S.sp=3;save();drawPat()};
+$('pats').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(S.mode)S.pp=+b.dataset.k;else S.sp=+b.dataset.k;save();const p=playing;drawPat();if(p)play()};
+all('[data-mode]').forEach(b=>b.onclick=()=>{const p=playing;stop();S.mode=+b.dataset.mode;save();drawPat();if(p)play()});
+const slots=()=>{$('slots').innerHTML=S.prog.map((c,i)=>`<select id="g-slot${i}" aria-label="第 ${i+1} 小节">${Object.keys(C).map(k=>`<option${k===c?' selected':''}>${k}</option>`).join('')}</select>`).join('');all('#g-slots select').forEach((e,i)=>e.onchange=()=>{S.prog[i]=e.value;save();drawBar(bar)})};slots();
+all('[data-p]').forEach(b=>b.onclick=()=>{S.prog=b.dataset.p.split(' ');save();slots();play()});
+addEventListener('to-guitar',e=>{stop();S.prog=e.detail.filter(c=>C[c]);save();slots();drawPat();$('from').hidden=false});
+async function play(){if(!await begin())return;playing=true;$('play').textContent='停止';ends.push(()=>{playing=false;$('play').textContent='开始伴奏';drawBar(0)});let n=0,b=0,t=ctx.currentTime+.12;
+ (function tick(){while(t<ctx.currentTime+.25){const j=n,B=b,c=S.prog[B],L=len(),d=30/S.bpm;if(S.mode){const q=PP[S.pp][1][j],s=q?6-q:root(c);pluck(s,OPEN[s]+C[c][0][s]+S.capo,t,q?.5:.75)}else{const x=patS()[j];if(x!=='x')strum(c,t,x==='U',j===0?.6:j%4===0?.5:.42,S.capo)}
+  wait(()=>{if(!j)drawBar(B);mark(j)},t);t+=d;if(++n>=L){n=0;b=(b+1)%4}}wait(tick,ctx.currentTime+.06)})()}
+$('play').onclick=()=>playing?stop():play();
+const sets=()=>{$('bpm').value=S.bpm;$('bv').textContent=S.bpm;$('capo').value=S.capo;$('cv').textContent=S.capo?`夹第 ${S.capo} 品`:'不夹';$('cmsg').textContent=S.capo?`你按的还是 G 的指法，实际响的是 ${NM[(7+S.capo)%12]}。指法不变，整首歌升高 ${S.capo} 个半音。`:'唱着太低就往右拖：指法不用变，整首歌一起升高。'};
+$('bpm').oninput=e=>{S.bpm=+e.target.value;save();sets()};$('capo').oninput=e=>{S.capo=+e.target.value;save();sets()};sets();drawPat();
+
+/* ---------- one-minute changes ---------- */
+const PR=[['Em','Am','食指悬着别管，中指和无名指一起平移一根弦，再把食指放下。'],['Am','C','食指和中指完全不用动，只挪无名指。'],['C','G','最难的一组。G 改用 3、2、4 指按，中指和无名指就能一起平移一根弦。'],['G','D','先找无名指：它一直在 3 品，从 1 弦挪到 2 弦，其他手指跟上。'],['Em','G','Em 临时改用食指（5 弦）和中指（4 弦）按，换到 G 时食指留在原地不动。'],['Am','F','食指在 1 品原地放平，顺势压住 1 弦。']];
+let ticking=false;function drawPair(){$('pairs').innerHTML=PR.map((p,i)=>`<button data-k="${i}" aria-pressed="${i===S.pair}">${p[0]} ↔ ${p[1]}</button>`).join('');const[a,b,t]=PR[S.pair];$('pnow').innerHTML=pairView(a,b,['从','到']);$('ptip').textContent=t;$('cnt').value=S.cnt;
+ const r=S.rec[a+b]||[],mx=Math.max(60,...r);$('hist').innerHTML=r.length?r.slice(-5).map(v=>`<div class="bar"><i style="width:${v/mx*70}%"></i>${v} 次</div>`).join('')+`<p class="soft">最好 ${Math.max(...r)} 次。${Math.max(...r)<30?'先以 30 次为目标。':'过 30 了，可以放进歌里用。'}</p>`:'<p class="soft">还没有记录。先以 30 次为目标，声音干净比快重要。</p>'}
+$('pairs').onclick=e=>{const b=e.target.closest('button');if(b){if(ticking)stop();S.pair=+b.dataset.k;save();drawPair()}};
+$('tgo').onclick=async()=>{if(ticking){stop();return}if(!await begin())return;ticking=true;$('tgo').textContent='停止';const e0=ctx.currentTime+60;let iv=setInterval(()=>{const l=Math.max(0,Math.ceil(e0-ctx.currentTime));$('clock').textContent=l;if(!l){stop();$('clock').textContent='时间到';strum('Em',ctx.currentTime+.05,false,.6)}},200);ends.push(()=>{clearInterval(iv);ticking=false;$('tgo').textContent='开始计时';$('clock').textContent='60'})};
+const cnt=v=>{S.cnt=Math.max(0,Math.min(200,Math.round(v)||0));save()};$('cnt').oninput=e=>cnt(+e.target.value);$('cm').onclick=()=>{cnt(S.cnt-1);$('cnt').value=S.cnt};$('cp').onclick=()=>{cnt(S.cnt+1);$('cnt').value=S.cnt};
+$('csave').onclick=()=>{const k=PR[S.pair][0]+PR[S.pair][1];(S.rec[k]||=[]).push(S.cnt);S.rec[k]=S.rec[k].slice(-30);save();drawPair()};drawPair();
+
+/* ---------- song ---------- */
+const A=['G11','G55','C66','G5-','C44','G33','D22','G1-'],B=['G55','C44','G33','D2-'],SG=[...A,...B,...B,...A],ME={1:55,2:57,3:59,4:60,5:62,6:64};
+$('sg').innerHTML=SG.map((x,i)=>`<div id="g-g${i}"><b>${i&&SG[i-1][0]===x[0]?'':x[0]}</b><span>${x.slice(1)}</span></div>`).join('');
+const sv=i=>{const c=SG[i][0];let j=i+1;while(j<SG.length&&SG[j][0]===c)j++;$('snow').innerHTML=pairView(c,SG[j]?.[0]||'G')};sv(0);
+async function sing(k){if(!await begin())return;const d=60/S.bpm;let t=ctx.currentTime+.15,i=0;ends.push(()=>{all('#g-sg .on').forEach(e=>e.classList.remove('on'));sv(0)});
+ (function tick(){while(i<SG.length&&t<ctx.currentTime+.3){const x=SG[i],I=i;for(const j of[0,1]){if(k)strum(x[0],t+j*d,false,(j?.3:.42)*(k===1?1.3:1),S.capo);const m=ME[x[1+j]];if(k!==1&&m)pluck('mel',m+(k===2?12:0)+S.capo,t+j*d,.85)}
+  wait(()=>{all('#g-sg .on').forEach(e=>e.classList.remove('on'));$('g'+I).classList.add('on');sv(I)},t);t+=2*d;i++}if(i<SG.length)wait(tick,ctx.currentTime+.08);else wait(stop,t+1.2)})()}
+all('[data-sg]').forEach(b=>b.onclick=()=>sing(+b.dataset.sg));$('sstop').onclick=stop;
+addEventListener('switch-view',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});SM.forEach(m=>get(m).catch(()=>{}));
+})();
+</script></body></html>
