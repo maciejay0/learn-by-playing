@@ -14,7 +14,8 @@ def with_lessons(ui, lessons):
 
 engines = ''.join(read(p + '-engine.js') for p in ['chess', 'xq', 'g', 'w', 'j', 'o'])
 ui = (
-    with_lessons('chess-ui.js', 'chess-lessons.js')
+    read('at.js')
+    + with_lessons('chess-ui.js', 'chess-lessons.js')
     + with_lessons('xq-ui.js', 'xq-lessons.js')
     + with_lessons('g-ui.js', 'g-lessons.js')
     + '{\n' + read('kit.js') + read('w-ui.js') + read('j-ui.js') + read('o-ui.js') + '}\n'

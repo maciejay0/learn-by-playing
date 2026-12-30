@@ -42,16 +42,18 @@ const KEY='gomoku-coach-1';let S={mv:[],me:1,lvl:2,think:false,ctl:false,les:0,t
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},mvs=()=>S.mv.map(x=>x.u);
 let sel=0,A=null,Ak='',cand=0,rev=3,busy=false,pause=false,tok=0,lastEv=0,pend=null;
 const quiet=()=>S.think&&rev<1; // 不给提示：棋盘和文字都不透露危险与机会
+const GL=AT.light(()=>{draw();if(!sel)idle()}),dark=()=>S.think&&!GL.on; // 不给提示时，棋盘标记亮几秒就收起
+const spot=()=>{AT.clear($('b1'));if(!S.think||!A||rev<2)return;const s=sq(top3()[cand].u);if(rev>2){AT.see($('b1'),top3().map(x=>sq(x.u)));return}AT.flash($('b1'),AT.near(E.X(s),E.Y(s),15,0,0,2).map(([x,y])=>sq(LAB[x]+(y+1))),'area',5000)};
 const replay=()=>E.set(mvs()),B1=Board($('b1'),tap),B2=Board($('b2'),ltap),say=t=>{$('say').textContent=t};
 function over(){const l=S.mv.at(-1);if(l&&E.won(sq(l.u)))return l.me?['连成五子，你赢了！','漂亮。看看最后几步是怎么让对方挡不过来的。']:['对方连成五子','看看下面的复盘，多半是漏看了对方的活三或四。'];return E.n>224?['平局','棋盘下满了，没有人连成五子。']:null}
 const top3=()=>A?A.list.slice(0,3).filter((y,i)=>!i||y.s>A.list[0].s-250&&y.s>500-M):[];
 function draw(){replay();const l=S.mv.at(-1),mine=E.turn==S.me&&!S.over,o={last:l&&sq(l.u),side:S.me};
   if(S.over&&l)o.win=E.winLine(sq(l.u));
   if(S.ctl&&!S.over){o.tint={};const mx=E.ALL.map(s=>E.b[s]?[s,0,0]:[s,E.val(s,S.me),E.val(s,3-S.me)]),q=v=>Math.min(.7,Math.log10(1+v)/6.5);for(const[s,a,z]of mx)if(a+z>40)o.tint[s]=a>=z?q(a):-q(z)}
-  else if(mine&&!quiet()){o.my=E.spots(3-S.me,E.five(3-S.me)?9:6);o.op=E.spots(S.me,E.five(S.me)?9:6).filter(s=>!o.my.includes(s))}
-  if(sel)o.ghost=sel;if(mine&&A&&!S.ctl&&rev>2){o.marks=top3().map(x=>sq(x.u));o.on=cand}
+  else if(mine&&!dark()){o.my=E.spots(3-S.me,E.five(3-S.me)?9:6);o.op=E.spots(S.me,E.five(S.me)?9:6).filter(s=>!o.my.includes(s))}
+  if(sel)o.ghost=sel;if(mine&&A&&!S.ctl&&rev>2&&!dark()){o.marks=top3().map(x=>sq(x.u));o.on=cand}
   B1(o);$('undo').disabled=!S.mv.some(x=>x.me);$('put').disabled=!sel;$('ctl').setAttribute('aria-pressed',S.ctl)}
-function idle(){if(S.over){say('这一局结束了。');return}say(E.turn!=S.me||busy?'对方正在想……':S.ctl?'蓝色是对你更有用的点，红色是对对方更有用的点。颜色越深越重要。':!quiet()&&E.five(3-S.me)?'对方有四个了！赶紧看橙圈。':'轮到你了，点一个交叉点预览，再点一次落子。'+(quiet()?'':'橙圈是对方的要点，绿圈是你的要点。'))}
+function idle(){if(S.over){say('这一局结束了。');return}say(E.turn!=S.me||busy?'对方正在想……':S.ctl?'蓝色是对你更有用的点，红色是对对方更有用的点。颜色越深越重要。':!dark()&&E.five(3-S.me)?'对方有四个了！赶紧看橙圈。':'轮到你了，点一个交叉点预览，再点一次落子。'+(dark()?'':'橙圈是对方的要点，绿圈是你的要点。'))}
 function tap(s){if(S.over||pause||busy)return;replay();if(E.turn!=S.me)return;if(E.b[s]){sel=0;say(`${nm(s)} 已经有${CN[E.b[s]]}子了。`);draw();return}if(sel==s){human(s);return}
   sel=s;const f=E.five(3-S.me),w=explain(s)[0];say(quiet()?`选中 ${nm(s)}，再点一次落子。`:`${nm(s)}：${f&&cls(s,3-S.me)!=9&&cls(s,S.me)!=9?`注意，对方下一步就能在 ${nm(f)} 成五！`:w.t}再点一次落子。`);draw()}
 async function human(s){const f=mvs(),k=f.join(),u=nm(s),my=++tok;sel=0;let a=Ak==k?A:null;const rec={u,me:1};S.mv.push(rec);S.over=null;busy=true;draw();
@@ -64,7 +66,7 @@ async function human(s){const f=mvs(),k=f.join(),u=nm(s),my=++tok;sel=0;let a=Ak
   busy=false;save();if(rec.g>=3&&best.s>-1500){pause=true;draw();coach();say('先别急，看看这步的问题。');return}coach();reply()}
 async function reply(){const my=++tok;pause=false;replay();const o0=over();if(o0){S.over=o0;save();draw();coach();idle();return}busy=true;idle();draw();coach();const t0=Date.now(),f=mvs(),u=S.lvl<3?E2.quick(f,S.lvl):(await(S.lvl>3?thinkHard(f):think(f,1000,12))).list[0].u;
   await new Promise(r=>setTimeout(r,Math.max(0,550-(Date.now()-t0))));if(my!=tok)return;S.mv.push({u,t:`对方下在 ${u}。`});busy=false;save();turn()}
-async function turn(){replay();S.over=over();A=null;cand=0;rev=S.think?0:3;sel=0;save();draw();coach();idle();if(S.over)return;if(E.turn!=S.me){reply();return}
+async function turn(){replay();S.over=over();A=null;cand=0;rev=S.think?0:3;GL.off();sel=0;save();draw();coach();idle();if(S.over)return;if(E.turn!=S.me){reply();return}
   const my=++tok,f=mvs(),p=think(f,1000,12);pend={k:f.join(),p};const a=await p;if(my!=tok)return;A=a;Ak=f.join();draw();coach()}
 function undo(){if(!S.mv.some(x=>x.me))return;tok++;busy=pause=false;S.over=null;while(S.mv.length&&!S.mv.pop().me);turn()}
 /* ---------- 全局面板 ---------- */
@@ -79,10 +81,10 @@ function coach(){replay();const mine=E.turn==S.me&&!S.over,h=[],L=[...S.mv].reve
     if(ix.length)h.push('<div><h3>最值得重下的几步</h3>'+ix.map(q=>`<div class="verd bad"><b>第 ${q.i+1} 手 ${q.x.u}：${GN[q.x.g]}</b><p>${q.x.t}</p><button data-back="${q.i}">回到这一步重走</button></div>`).join('')+'</div>')}
   else{if(S.mv.length<2&&!S.done.length)h.push('<div class="verd"><p><b>只会连五个？</b>先花几分钟学活三、四三，下棋会完全不一样。</p><button data-a="les">去上入门课</button></div>');
     const x=[];if(my&&my.g!=null)x.push(`<div class="verd ${my.g>2?'bad':''}"><b>你下的 ${my.u}：${GN[my.g]}</b><p>${my.t}</p>${pause?'<div class="row" style="margin-top:8px"><button class="go" data-a="undo">重走这一步</button><button data-a="keep">就这么走</button></div>':''}</div>`);if(op)x.push(`<p>${op.t}${mine?threat():''}</p>`);if(x.length)h.push('<div>'+x.join('')+'</div>');
-    if(mine){const seg=`<div class="row"><button data-t="1" aria-pressed="${S.think}">不给提示</button><button data-t="0" aria-pressed="${!S.think}">直接给建议</button></div>`;
+    if(mine){const seg=`${S.think&&rev>2&&A?'<div class="row"><button data-a="lit">在棋盘上再亮一次</button></div>':''}<div class="row"><button data-t="1" aria-pressed="${S.think}">不给提示</button><button data-t="0" aria-pressed="${!S.think}">直接给建议</button></div>`;
       if(!A)h.push(`<div><h2>${S.think?'先自己找一步':'正在分析局面……'}</h2>${seg}</div>`);
       else{const t3=top3(),c=t3[cand],w=explain(sq(c.u));lastEv=A.ev;let s;
-        if(rev<3)s=`<h2>${rev<1?'先自己找一步':'提示'}</h2>${rev>0?`<p>方向：${DIRN[w[0].k]}</p>`:'<p>想不出来就点下面，一层一层给提示。</p>'}${rev>1?`<p>大概位置：<b>${c.u[0]} 列附近，${E.Y(sq(c.u))>9?'偏上':E.Y(sq(c.u))<5?'偏下':'中间一带'}</b></p>`:''}<button class="go" data-a="more">${['给个方向','告诉我大概在哪','告诉我下在哪'][rev]}</button>`;
+        if(rev<3)s=`<h2>${rev<1?'先自己找一步':'提示'}</h2>${rev>0?`<p>方向：${DIRN[w[0].k]}</p>`:'<p>想不出来就点下面，一层一层给提示，棋盘上只亮几秒。</p>'}${rev>1?`<p>大概位置：<b>棋盘上亮起的那一块</b></p>`:''}<button class="go" data-a="more">${['给个方向','告诉我大概在哪','告诉我下在哪'][rev]}</button>${rev>0?'<button data-a="lit">再亮一次</button>':''}`;
         else{const nx=c.pv.length&&w[0].k!='mate'?`对方大概会下 ${c.pv[0]}`+(c.pv[1]?`，你再下 ${c.pv[1]}`:'')+'。':'';
           s=`<h2>建议：${c.u}</h2><ul class="why">${w.map(y=>`<li>${y.t}</li>`).join('')}${c.s>M-500&&w[0].k!='mate'?`<li>按这条路线，${mateN(c.s)} 步内就能赢。</li>`:''}${A.list[0].s<500-M?'<li>局面很难守了，这是抵抗最久的一步。</li>':''}</ul>${nx?`<p class="mut">往后看：${nx}</p>`:''}`+(t3.length>1?`<div class="cands">${t3.map((y,i)=>`<button data-c="${i}" aria-pressed="${i==cand}"><span>${i+1}. ${y.u}</span><span>${i?y.s>t3[0].s-70?'差不多好':'也可以':'首选'}</span></button>`).join('')}</div>`:'')}
         h.push(`<div>${s}${seg}</div>`)}}
@@ -91,14 +93,15 @@ function coach(){replay();const mine=E.turn==S.me&&!S.over,h=[],L=[...S.mv].reve
   if(S.mv.length)h.push(`<details class="kp"><summary>棋谱（${S.mv.length} 手）</summary><p class="log">${S.mv.map((x,i)=>`${i+1}.${x.u}${x.g>2?'？':''}`).join('　')}</p></details>`);
   const op_=[...$('coach').querySelectorAll('details[open]')].map(x=>x.className);$('coach').innerHTML=h.join('');for(const x of $('coach').querySelectorAll('details'))x.open=op_.includes(x.className)}
 $('coach').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.c)cand=+d.c;else if(d.t){S.think=d.t=='1';rev=S.think?0:3;cand=0;save()}else if(d.back){tok++;S.mv.length=+d.back;S.over=null;busy=pause=false;turn();return}
-  else if(d.a=='more')rev++;else if(d.a=='undo'){undo();return}else if(d.a=='keep'){reply();return}else if(d.a=='les'){location.hash='gm-lessons';return}else if(d.a=='new'){fresh();return}else if(d.a=='up'){level(S.lvl+1);fresh();return}sel=0;draw();coach();idle()};
+  if(d.c){cand=+d.c;GL.go();setTimeout(spot,30)}else if(d.t){S.think=d.t=='1';rev=S.think?0:3;cand=0;save()}else if(d.back){tok++;S.mv.length=+d.back;S.over=null;busy=pause=false;turn();return}
+  else if(d.a=='more'||d.a=='lit'){if(d.a=='more')rev++;GL.go();setTimeout(spot,30)}else if(d.a=='undo'){undo();return}else if(d.a=='keep'){reply();return}else if(d.a=='les'){location.hash='gm-lessons';return}else if(d.a=='new'){fresh();return}else if(d.a=='up'){level(S.lvl+1);fresh();return}sel=0;draw();coach();idle()};
 function fresh(){tok++;S.mv=[];S.over=null;S.me=+$('side').value;busy=pause=false;lastEv=0;$('set').hidden=true;$('new').setAttribute('aria-expanded',false);turn()}
 $('undo').onclick=undo;$('put').onclick=()=>{if(sel&&!busy&&!pause&&!S.over){replay();human(sel)}};$('ctl').onclick=()=>{S.ctl=!S.ctl;sel=0;save();draw();idle()};$('new').onclick=()=>{const o=$('set').hidden;$('set').hidden=!o;$('new').setAttribute('aria-expanded',o)};$('start').onclick=fresh;
 const LV=['','简单','一般','困难','非常难'],LT=['','会经常漏看，适合头几局','会挡也会攻，但算得不深','会往后算好几步','算得更深，会专门找连续进攻的杀棋，每步想几秒'];
 function level(v){S.lvl=v;save();lvDraw()}
 function lvDraw(){for(const x of $('lv').children)x.setAttribute('aria-pressed',+x.dataset.v==S.lvl)}
 $('lv').onclick=e=>{const v=+e.target.closest('button')?.dataset.v;if(!v)return;level(v);say(`电脑改成「${LV[v]}」：${LT[v]}。${S.over?'下一局生效。':'从它的下一步开始生效。'}`);if(S.over)coach()};
+for(const[a,z]of[['coach','b1'],['say','b1'],['ltxt','b2'],['lsay','b2']])AT.watch($(a),$(z),AT.coords($(z)));
 /* ---------- 入门课 ---------- */
 const LES=LESSONS;let ln=0,extra=[],lsel=0,ldone=false,llast=0,lk=0,hintOn=false,bad=0;const T=()=>LES[S.les].t[S.task];
 function pos(){const t=T();E.stones(sp(t.b),sp(t.w));for(const s of extra)E.make(s)}

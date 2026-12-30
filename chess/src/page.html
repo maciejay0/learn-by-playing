@@ -15,6 +15,8 @@ button.go{background:var(--btn);color:var(--bti);border-color:var(--btn);font-we
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
 .wrap{max-width:1160px;margin:auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
 .row{display:flex;flex-wrap:wrap;gap:8px}.card{background:var(--card);border-radius:16px;padding:16px}.mut{color:var(--mut)}
+.at{cursor:pointer;font-weight:700;color:var(--blue);text-decoration:underline dotted 2px;text-underline-offset:4px;border-radius:5px;padding:3px 2px;margin:-3px -2px;-webkit-tap-highlight-color:transparent}.at:focus-visible{outline:3px solid var(--blue)}.at:active{background:var(--soft)}.verd .at{color:inherit}
+.glw{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:visible}.glw svg{position:absolute;inset:0;width:100%;height:100%}.glw b{position:absolute;box-sizing:border-box;border:4px solid #1238c9;border-radius:50%;box-shadow:0 0 0 3px #fff,inset 0 0 0 2px #fff;animation:glw .75s ease-out 2}.glw .fr{border-style:dashed}.glw.area b{border-radius:10px;background:#1238c93d;animation:none}@keyframes glw{from{transform:scale(1.9);opacity:.2}60%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
