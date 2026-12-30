@@ -1,55 +1,43 @@
-import asyncio
-from playwright.async_api import async_playwright
+"""自动玩：随机操作，看有没有报错、横向溢出、卡住。需要 playwright 和 Chrome"""
+import random, sys
 from pathlib import Path
-U=(Path(__file__).resolve().parent.parent/'index.html').as_uri()
-async def main():
-  async with async_playwright() as pw:
-    b=await pw.chromium.launch(channel='chrome',args=['--no-sandbox']);c=await b.new_context(viewport={'width':390,'height':844});p=await c.new_page();p.on('pageerror',lambda e:print('ERR',str(e)[:200],(e.stack or '')[:300]))
-    await p.goto(U);await p.wait_for_timeout(500)
-    async def setr(k,v): await p.evaluate("([k,v])=>{const e=document.querySelector(`main:not([hidden]) [data-r=\"${k}\"]`);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}",[k,v])
-    async def inc(k,n):
-      for _ in range(abs(n)): await p.click(f'main:not([hidden]) [data-s="{k}"][data-d="{1 if n>0 else -1}"]')
-    async def run(shot=None):
-      await p.click('[data-a=run]')
-      if shot: await p.wait_for_timeout(2600);None
-      if await p.is_visible('#skip'): await p.click('#skip')
-      await p.wait_for_timeout(60)
-    async def nx(i): 
-      ok=await p.query_selector('[data-a=next]');print('level',i,'pass' if ok else 'FAIL',(await p.inner_text('#v-les .card:nth-child(2)'))[:70].replace('\n',' '))
-      if i==4: None
-      await p.click('[data-a=next]')
-    await run('s_l1a.png');await inc('price',3);await run();print('11元过关?',bool(await p.query_selector('[data-a=next]')));await inc('price',2);await run();None;await nx(0)
-    for t in range(12):
-      for i in range(5):
-        fc=await p.inner_text('#v-les .card p:has-text("预报：") b');await setr('stock',{'晴热':130,'多云':100,'下雨':50}[fc]);await run()
-      if await p.query_selector('[data-a=next]'): print('备货第',t+1,'次过');break
-      await p.click('[data-a=again]')
-    await nx(1)
-    for a in (38,50,40): await setr('ans',a);await p.click('[data-a=ans]')
-    await nx(2);await inc('price',1);await run();await nx(3);await p.click('[data-g=q]');await inc('price',-3);await run('s_l5a.png');await nx(4)
-    await inc('staff',2);await run();await nx(5);await run();print('默认方案',(await p.inner_text('#v-les .card:nth-child(2) h2')));await setr('q',90);await p.click('[data-g=dep]');await run();None;await nx(6)
-    await p.click('[data-m="1"]');await run();await nx(7);print(await p.evaluate('location.hash'))
-    await p.wait_for_timeout(300);None
-    for d in range(34):
-      if not await p.query_selector('[data-a=open]'): break
-      hud=await p.inner_text('#hud');w=[k for k in ('晴热','多云','下雨','降温') if k in hud][0];bl,bm={'晴热':(90,20),'多云':(60,60),'下雨':(30,50),'降温':(15,85)}[w]
-      if await p.query_selector('[data-a=deny]'): await p.click('[data-a=take]');
-      if '大单还要送' in await p.inner_text('#v-free'): bl+=40
-      await setr('b-lt',bl);await setr('b-mt',bm)
-      if d%4: await setr('b-ck',10)
-      if d==3: await p.click('#fin summary');await p.click('[data-a=loan]')
-      if d==9:
-        await p.click('[data-a=open]');await p.wait_for_timeout(2500);None
-      else: await p.click('[data-a=open]')
-      await p.click('#skip');await p.wait_for_timeout(40)
-      if d==5: await p.click('[data-a=tip]');print(await p.inner_text('#v-free .note ul'));None
-      if d==6: await p.click('[data-a=back]');print('退回',(await p.inner_text('#hud'))[:12]);
-      if d==12: await p.goto('about:blank');await p.goto(U);await p.wait_for_timeout(300);print('重开',(await p.inner_text('#hud'))[:12])
-    print((await p.inner_text('#v-free .card'))[:160]);None
-    for w in (360,390,720,1200):
-      await p.set_viewport_size({'width':w,'height':844})
-      for h in ('les','free','tips'):
-        await p.evaluate(f"location.hash='{h}'");await p.wait_for_timeout(120);o=await p.evaluate('document.documentElement.scrollWidth-innerWidth')
-        if o>0: print('overflow',w,h,o)
-    await p.evaluate("location.hash='les'");await p.emulate_media(color_scheme='dark');await p.wait_for_timeout(300);None;await b.close()
-asyncio.run(main())
+from playwright.sync_api import sync_playwright
+U = (Path(__file__).resolve().parent.parent / 'index.html').as_uri()
+SH = sys.argv[1] if len(sys.argv) > 1 else None
+with sync_playwright() as p:
+    b = p.chromium.launch(channel='chrome', args=['--no-sandbox'])
+    for w, h, dark in ((390, 800, 0), (360, 640, 1), (1200, 800, 0)):
+        c = b.new_context(viewport={'width': w, 'height': h}, color_scheme='dark' if dark else 'light')
+        c.route('**/fonts.g*/**', lambda r: r.abort())
+        g = c.new_page(); err = []; g.on('pageerror', lambda e: err.append(str(e)))
+        g.goto(U); random.seed(w); seen = {}
+        if SH: g.screenshot(path=f'{SH}/intro-{w}.png')
+        g.click('#go'); taps = 1; deals = 0; wide = 0; low = []
+        for _ in range(900):
+            wide = max(wide, g.evaluate('document.documentElement.scrollWidth-innerWidth'))
+            if g.locator('#ag').count(): break
+            if g.locator('#nx').count():
+                k = g.evaluate("JSON.parse(localStorage['trade-coach-1']).cur.d.id")
+                if SH and k not in seen and w == 390: seen[k] = 1; g.screenshot(path=f'{SH}/r-{k}.png')
+                g.click('#nx'); deals += 1
+            else:
+                k = g.evaluate("JSON.parse(localStorage['trade-coach-1']).cur.d.id")
+                if SH and 'q' + k not in seen and w == 390: seen['q' + k] = 1; g.screenshot(path=f'{SH}/q-{k}.png')
+                btn = g.locator('#yes, #no, .opt button').last; bx = btn.bounding_box(); low.append(bx['y'] + bx['height'])
+                if g.locator('#rg').count():
+                    a, z = [float(g.get_attribute('#rg', x)) for x in ('min', 'max')]; m = g.evaluate("JSON.parse(localStorage['trade-coach-1']).cur.d.mode")
+                    v = a + (z - a) * random.choice([.3, .6, .8, 1] if m == 'buy' else [0, .1, .3] if m in ('sell', 'stake') else [.4, .6])
+                    g.evaluate('v=>{const e=document.getElementById("rg");e.value=v;e.dispatchEvent(new Event("input"))}', v)
+                    g.click(random.choice(['#yes', '#yes', '#yes', '#no']) if m != 'stake' else '#yes')
+                elif g.locator('#no').count(): g.click('#no')
+                else: g.locator('.opt button:not(:disabled)').nth(random.randrange(g.locator('.opt button:not(:disabled)').count())).click()
+                if random.random() < .12 and g.locator('.gr').count():
+                    g.locator('.gr').nth(random.randrange(5)).click(); taps += 2
+                    if g.locator('#tg:not(:disabled)').count(): g.click('#tg')
+                if random.random() < .1 and g.locator('[data-it]').count(): g.locator('[data-it]').first.click()
+            taps += 1
+            if random.random() < .05: g.reload()
+        low.sort(); print(w, 'deals', deals, 'taps', taps, 'overflow', wide, 'over', g.locator('#ag').count(), 'btn bottom med/max', low[len(low)//2], low[-1], 'err', err[:3])
+        if SH: g.screenshot(path=f'{SH}/over-{w}.png', full_page=True); g.click('#bk'); g.screenshot(path=f'{SH}/book-{w}.png')
+        assert not err and wide <= 0 and g.locator('#bk').count()
+    b.close()

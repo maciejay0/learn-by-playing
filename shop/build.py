@@ -9,6 +9,6 @@ def read(name):
 
 
 engine = '\n'.join(x for x in read('engine.js').split('\n') if not x.startswith("if(typeof module!='undefined')"))
-out = read('page.html') + '<script>\n' + engine + '</script>\n<script>\n' + read('ui.js') + '</script>\n</body></html>\n'
+out = read('page.html') + '<script>\n' + engine + '</script>\n<script>\n' + read('art.js') + read('ui.js') + '</script>\n</body></html>\n'
 (ROOT / 'index.html').write_text(out, encoding='utf-8')
 print('index.html', len(out))
