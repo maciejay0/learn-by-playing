@@ -1,9 +1,9 @@
 /* 三维脸：读 face-data.js，按动作单元变形。Face.set({12:.8,'14L':1}) 设目标，Face.now 是当前值 */
 self.Face=(()=>{
 // 动作单元 → 模型里的表情形状。每个 AU 分左右
-const M={1:['browInnerUp',1],2:['browOuterUp',1],4:['browDown',1.15],5:['eyeWide',1.1],6:['cheekSquint',1.1],7:['eyeSquint',1],9:['noseSneer',1.1],10:['mouthUpperUp',.9],12:['mouthSmile',1],14:['mouthDimple',1],15:['mouthFrown',1.15],16:['mouthLowerDown',.8],20:['mouthStretch',1.05],24:['mouthPress',1.1],43:['eyeBlink',1]};
-const MID={17:[['mouthShrugLower',1],['mouthShrugUpper',.45]],18:[['mouthPucker',1]],25:[['mouthLowerDown_L',.35],['mouthLowerDown_R',.35],['mouthUpperUp_L',.22],['mouthUpperUp_R',.22]],26:[['jawOpen',.55]]};
-let cv,rd,sc,cam,geo,base,pos,col,nor,D,SH={},want={},now={},tint=true,rot=[0,0],drag=null,raf=0,last=0,anim=null,skinN,dirty=true,root;
+const M={1:['browInnerUp',1],2:['browOuterUp',1],4:['browDown',1.15],5:['eyeWide',1.1],6:['cheekSquint',1.1],7:['eyeSquint',1],9:['noseSneer',1.1],10:['mouthUpperUp',.9],12:['mouthSmile',1],14:['mouthDimple',1],15:['mouthFrown',1.15],16:['mouthLowerDown',.9],20:['mouthStretch',1.05],24:['mouthPress',1.1],43:['eyeBlink',1]};
+const MID={17:[['mouthShrugLower',1],['mouthShrugUpper',.45]],18:[['mouthPucker',1]],22:[['mouthFunnel',1]],27:[['jawOpen',1.05]],28:[['mouthRollLower',1],['mouthRollUpper',.9]],25:[['mouthLowerDown_L',.35],['mouthLowerDown_R',.35],['mouthUpperUp_L',.22],['mouthUpperUp_R',.22]],26:[['jawOpen',.55]]};
+let cv,rd,sc,cam,geo,base,pos,col,nor,D,SH={},want={},now={},tint=true,rot=[0,0],roll=0,drag=null,raf=0,last=0,anim=null,skinN,dirty=true,root;
 const keys=o=>{const r={};for(const k in o){const n=parseInt(k),v=Math.max(0,Math.min(1,o[k]));if(MID[n])r[n]=v;else if(/[LR]$/.test(k))r[k]=v;else{r[n+'L']=v;r[n+'R']=v}}return r};
 function load(){const s=atob(self.FACE_DATA),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);self.FACE_DATA='';const hl=new DataView(b.buffer).getUint32(0,true);D=JSON.parse(new TextDecoder().decode(b.subarray(4,4+hl)));const o=4+hl;base=Float32Array.from(new Int16Array(b.buffer,o,D.nv*3),v=>v*D.scale);const idx=new Uint16Array(b.buffer,o+D.idx,D.ni);for(const n in D.shapes){const[a,k,c]=D.shapes[n];SH[n]=[new Uint16Array(b.buffer,o+a,k),Float32Array.from(new Int16Array(b.buffer,o+c,k*3),v=>v*D.scale)]}return idx}
 function init(c){cv=c;const idx=load();rd=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});rd.outputEncoding=THREE.sRGBEncoding;sc=new THREE.Scene();cam=new THREE.PerspectiveCamera(24,1,1,300);
@@ -32,12 +32,17 @@ function apply(){pos.set(base);for(const k in now){const v=now[k];if(!v)continue
   if(tint){for(let i=0;i<D.nv;i++){const j=i*3,d=Math.hypot(pos[j]-base[j],pos[j+1]-base[j+1],pos[j+2]-base[j+2]),t=Math.min(1,Math.max(0,d-.04)*1.7);col[j]=1;col[j+1]=1-.5*t;col[j+2]=1-.62*t}}else col.fill(1);
   geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true;geo.computeVertexNormals();for(const b of br){b.P.forEach((p,i)=>{let x=p.x,y=p.y,z=0;for(const[k,w]of p.n){x+=(pos[k*3]-base[k*3])*w;y+=(pos[k*3+1]-base[k*3+1])*w;z+=pos[k*3+2]*w}b.a[i*3]=x;b.a[i*3+1]=y;b.a[i*3+2]=z+.1});b.g.attributes.position.needsUpdate=true}dirty=true}
 function tick(t){raf=0;const dt=Math.min(.05,(t-last)/1000||.016);last=t;let mv=false;
-  if(anim){const e=t-anim.t0;let u;if(e<anim.on)u=e/anim.on;else if(e<anim.on+anim.hold)u=1;else if(e<anim.on*2+anim.hold)u=1-(e-anim.on-anim.hold)/anim.on;else u=0;now={};for(const k in anim.to)now[k]=anim.to[k]*u;apply();mv=true;if(e>=anim.on*2+anim.hold){const d=anim.done;anim=null;now={};want={};apply();d?.()}}
+  if(anim?.fn){const e=t-anim.t0,q=anim.fn(Math.min(e,anim.dur));now=keys(q.au);if(q.head){rot=[q.head[0]||0,q.head[1]||0];roll=q.head[2]||0}apply();mv=true;if(e>=anim.dur){const d=anim.done;anim=null;want={...now};d?.()}}
+  else if(anim){const e=t-anim.t0;let u;if(e<anim.on)u=e/anim.on;else if(e<anim.on+anim.hold)u=1;else if(e<anim.on*2+anim.hold)u=1-(e-anim.on-anim.hold)/anim.on;else u=0;now={};for(const k in anim.to)now[k]=anim.to[k]*u;apply();mv=true;if(e>=anim.on*2+anim.hold){const d=anim.done;anim=null;now={};want={};apply();d?.()}}
   else{let ch=false;const kk=new Set([...Object.keys(now),...Object.keys(want)]);for(const k of kk){const a=now[k]||0,b=want[k]||0;if(a==b)continue;ch=true;const n=a+(b-a)*Math.min(1,dt*11);now[k]=Math.abs(n-b)<.004?b:n}if(ch){apply();mv=true}}
   if(!drag&&back){rot=[rot[0]*.88,rot[1]*.88];if(Math.abs(rot[0])+Math.abs(rot[1])<.002){rot=[0,0];back=false}mv=true}
-  root.rotation.set(rot[1],rot[0],0);rd.render(sc,cam);if(mv||drag)wake()}
+  root.rotation.set(rot[1],rot[0],roll);rd.render(sc,cam);if(mv||drag)wake()}
 let back=false;const wake=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 return{init,set(o,fast){anim=null;want=keys(o);if(fast){now={...want};apply()}wake()},
   // 一闪：hold 停留毫秒，on 出现和消失各用多少毫秒
   flash(o,on,hold,done){want={};now={};anim={to:keys(o),on,hold,t0:performance.now(),done};wake()},
-  tint(v){tint=v;apply();wake()},front(){back=true;wake()},turn(x,y){rot=[x,y];wake()},get want(){return want},get now(){return now},get busy(){return!!anim},pair:n=>!MID[n]}})();
+  // 连续播放：fn(毫秒) 返回 {au, head}
+  play(fn,dur,done){back=false;anim={fn,dur,done,t0:performance.now()};wake()},stop(){anim=null},
+  // 逐帧用：直接摆好一帧，头的角度是弧度
+  frame(o,h){anim=null;back=false;now=keys(o);want={...now};if(h){rot=[h[0]||0,h[1]||0];roll=h[2]||0}apply();wake()},pose(x=0,y=0,z=0){back=false;rot=[x,y];roll=z;wake()},
+  tint(v){tint=v;apply();wake()},front(){back=true;roll=0;wake()},turn(x,y){rot=[x,y];wake()},get want(){return want},get now(){return now},get busy(){return!!anim},pair:n=>!MID[n]}})();

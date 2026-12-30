@@ -21,13 +21,15 @@ function groups(o){const g=[];for(const[,c,a]of parts(o))if(!C[c][2]){const h=hu
 function judge(o){const n=[],add=(k,s,t)=>n.push({k,s,t}),g=groups(o),nm=q=>q.c.map(c=>C[c][0]).join('、');
   if(!g.length)add('颜色','good','全是中性色，怎么搭都不会乱。想要一点精神，可以在小件上加一个颜色。');else if(g.length==1)add('颜色','good',`${nm(g[0])}是主角，其他是中性色，一眼就知道看哪里。`);else if(g.length==2){const[a,b]=g;if(a.a>=2.5&&b.a>=2.5&&hd(a.h,b.h)>60)add('颜色','bad',`${nm(a)}和${nm(b)}面积差不多，两个都想当主角。留一个，另一个缩小，或换成中性色。`);else add('颜色','good',`${nm(a)}和${nm(b)}一大一小，有主有次。`)}else add('颜色','bad',`有 ${g.length} 种抢眼的颜色：${g.map(nm).join('，')}。减到一两种会清楚很多。`);
   const big=[o.outer[0]?o.outer[1]:null,o.top[1],o.bot[1]].filter(Boolean),L=big.map(lum),df=Math.max(...L)-Math.min(...L),same=new Set(big).size==1;
-  if(same)add('深浅','tip','从头到脚一个颜色，显得利落。这种穿法靠料子和版型撑，注意让它们有区别。');else if(Math.max(...L)<38)add('深浅','bad','几件都很深，却不是同一个颜色，远看黑成一片。让其中一件亮起来。');else if(df<14)add('深浅','bad','几件衣服深浅太接近，又不是同一个颜色，看上去像没配好。让其中一件明显深一些或浅一些。');else add('深浅','good',df>55?'深浅对比强，轮廓清楚，显得精神。':'深浅有层次，看着柔和。');
+  if(same)add('深浅','tip','从头到脚一个颜色，显得利落。这种穿法靠料子和版型撑，注意让它们有区别。');else if(Math.max(...L)<38)add('深浅','bad','几件都很深，却不是同一个颜色，远看黑成一片。让其中一件亮起来。');else if(df<14&&dE(big)<34)add('深浅','bad','几件衣服深浅太接近，又不是同一个颜色，看上去像没配好。让其中一件明显深一些或浅一些。');else add('深浅','good',df>55?'深浅对比强，轮廓清楚，显得精神。':'深浅有层次，看着柔和。');
   const r=ratio(o);add('比例',r>.47?'bad':'good',r>.47?'上衣盖过胯，看起来上半身长、腿短。塞进去，或换短一点的上衣。':r>.41?'上下差不多对半，日常够用。把上衣塞进去，腿会显得更长。':'腰线清楚，下半身占得多，显得腿长。');
   const f=o.top[0]=='hood'?Math.max(1,o.fit):o.fit,b=IT.bot[o.bot[0]][3];if(f==2&&b==2&&!o.tuck)add('廓形','bad','上下都很宽，又看不到腰，人被衣服淹没了。收紧一头，或把上衣塞进去。');else if(f==0&&b==0)add('廓形','tip','上下都贴身，线条清楚，但也最挑场合和舒适度。');else add('廓形','good',f!=b?'一松一紧，有对比。':'松紧适中，很平衡。');
   const F=forms(o),d=Math.max(...F)-Math.min(...F);add('正式度',d>2?'bad':'good',d>2?`最正式和最随意的差了 ${d} 级，像从两套衣服里拼出来的。换掉其中一头。`:avgF(o)>=2.6?'整套偏正式，彼此合得来。':avgF(o)>=1.5?'介于正式和休闲之间，多数场合都行。':'整套休闲，彼此合得来。');
   if(o.outer[2]&&o.top[2])add('图案','bad','外套和里面都有图案，互相抢。留一个，另一个换纯色。');else if(o.outer[2]||o.top[2])add('图案','good','只有一处图案，刚好当重点。');
   if(['','cap'].includes(o.acc[0])==false&&!C[o.acc[1]][2]||big.includes(o.shoe[1]))add('呼应','good',big.includes(o.shoe[1])?`鞋子的${C[o.shoe[1]][0]}在身上也出现了，前后呼应。`:'小件上的颜色成了点睛的地方。');
   return n}
+// 几件之间最大的色差（CIELAB）。深浅接近但颜色差得远，不算糊
+const lab=c=>{const[l,k,h]=LCH(c),t=h*Math.PI/180;return[l,k*Math.cos(t),k*Math.sin(t)]},dE=a=>Math.max(...a.flatMap(x=>a.map(y=>{const p=lab(x),q=lab(y);return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])})));
 const bads=o=>judge(o).filter(v=>v.s=='bad');
 /* ---------- 画 ---------- */
 let id=0;
@@ -61,5 +63,7 @@ function fig(o,dx=0){const sk='#d9b08c',W0=waist(o),H=hem(o),e=[3,8,17][o.fit],t
   if(o.acc[0]=='cap')s+=`<path d="M79 34Q80 12 100 12Q120 12 121 34z" fill="${C[o.acc[1]][1]}" stroke="#0004"/><path d="M78 34H122Q124 40 100 40Q76 40 78 34z" fill="${C[o.acc[1]][1]}" stroke="#0005"/>`;
   if(o.acc[0]=='scarf')s+=`<path d="M108 80L122 84L118 156H102z" fill="${C[o.acc[1]][1]}" stroke="#0004"/><path d="M80 72Q100 62 120 72Q124 88 100 92Q76 88 80 72z" fill="${C[o.acc[1]][1]}" stroke="#0004"/><path d="M84 80Q100 88 117 78" stroke="#0003" stroke-width="2" fill="none"/>`;
   return`<g transform="translate(${dx} 0)">${s}</g>`}
+// 明度、彩度、色相（CIELAB 的 LCh）
+const LCH=c=>{const[r,g,b]=rgb(C[c][1]).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),X=(.4124*r+.3576*g+.1805*b)/.95047,Y=.2126*r+.7152*g+.0722*b,Z=(.0193*r+.1192*g+.9505*b)/1.08883,f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,A=500*(f(X)-f(Y)),B=200*(f(Y)-f(Z));return[116*f(Y)-16,Math.hypot(A,B),(Math.atan2(B,A)*180/Math.PI+360)%360]};self.LCH=LCH;
 return{C,IT,PAT,mk,judge,bads,fig,lum,hue,hd,groups,ratio,waist,avgF,forms,warm,suit,parts}})();
 if(typeof module!='undefined')module.exports=self.W;
