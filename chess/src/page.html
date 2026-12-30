@@ -113,10 +113,11 @@ nav{display:flex;gap:6px}nav button{font-weight:700;padding:6px 16px}
 .gb .ring::after{inset:-2px;border-width:3px;z-index:1}.gb .my{--r:#f04e00}.gb .op{--r:#0b7d3e}
 .cheat .gc{display:block}.gc svg{display:block;width:100%;max-width:360px;background:light-dark(#f3cf94,#c9a566);border:2px solid var(--line);border-radius:6px;margin-bottom:10px}
 </style>
+<style>.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}.lv button{padding-inline:4px;white-space:nowrap}</style>
 <main id="g-v-play" class="two">
- <section aria-label="五子棋棋盘"><div id="g-b1"></div><p class="say" id="g-say" aria-live="polite">点一个交叉点预览，再点一次落子。</p>
+ <section aria-label="五子棋棋盘"><div class="lv" id="g-lv" role="group" aria-label="电脑水平"><button data-v="1">简单</button><button data-v="2">一般</button><button data-v="3">困难</button><button data-v="4">非常难</button></div><div id="g-b1"></div><p class="say" id="g-say" aria-live="polite">点一个交叉点预览，再点一次落子。</p>
   <div class="row tools"><button id="g-put" class="go" disabled>落子</button><button id="g-undo">悔棋</button><button id="g-ctl" aria-pressed="false">要点分布</button><button id="g-new" aria-expanded="false">新开一局</button></div>
-  <div class="card set" id="g-set" hidden><label for="g-lvl">电脑水平<select id="g-lvl"><option value="1">陪练：经常漏看，适合头几局</option><option value="2">普通：会挡也会攻，算得不深</option><option value="3">认真：全力下</option></select></label><label for="g-side">你执<select id="g-side"><option value="1">黑棋（先走，有优势）</option><option value="2">白棋（后走）</option></select></label><button class="go" id="g-start">开始新的一局</button></div>
+  <div class="card set" id="g-set" hidden><label for="g-side">你执<select id="g-side"><option value="1">黑棋（先走，有优势）</option><option value="2">白棋（后走）</option></select></label><button class="go" id="g-start">开始新的一局</button></div>
  </section>
  <section class="card coach" id="g-coach" aria-label="五子棋教练"></section>
 </main>
