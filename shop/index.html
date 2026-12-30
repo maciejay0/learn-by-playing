@@ -211,7 +211,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 function go(){let v=location.hash.slice(1);if(!['les','free','tips'].includes(v))v=S.tab||'les';if(run){run.done=null;fin();busy=false;if(F&&S.tab=='free'){F=null}}S.tab=v;save();for(const x of['les','free','tips']){$('v-'+x).hidden=x!=v;$('t-'+x).setAttribute('aria-selected',x==v)}$('scene').hidden=v=='tips';if(v=='les')initL();if(v=='free')vfree()}
 addEventListener('hashchange',go);
 function start(d){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(d&&d.done)o=d;if(o&&Array.isArray(o.done))S={...S,...o};if(!L[S.les])S.les=0;if(S.f&&!S.f.s?.batch)S.f=null;go()}
-const H=self.claude?.hot;H?.snapshot?.(()=>S);H?.ready?H.ready(start):start(H?.data);
+const H=self.frameElement?null:self.claude?.hot;H?.snapshot?.(()=>S);H?.ready?H.ready(start):start(H?.data);
 }
 </script>
 </body></html>

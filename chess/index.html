@@ -1441,7 +1441,7 @@ function route(){const h=location.hash.slice(1);let g=Object.keys(PRE).find(k=>P
 for(const k in G)$('s-'+k).onclick=e=>{const m=$('games');if(e.currentTarget.getAttribute('aria-pressed')=='true'){m.classList.toggle('open');return}m.classList.remove('open');location.hash=PRE[k]+'play'};
 for(const n of document.querySelectorAll('nav'))n.onclick=e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v;scrollTo(0,0)}};
 addEventListener('hashchange',route);
-const H=self.claude?.hot;H?.snapshot?.(()=>Object.fromEntries(Object.keys(G).map(k=>[k,on[k]?G[k].state():data?.[k]])));
+const H=self.frameElement?null:self.claude?.hot;H?.snapshot?.(()=>Object.fromEntries(Object.keys(G).map(k=>[k,on[k]?G[k].state():data?.[k]])));
 const go=d=>{data=d?.mv?{c:d}:d||{};route()};H?.ready?H.ready(go):go(H?.data);
 }
 </script>

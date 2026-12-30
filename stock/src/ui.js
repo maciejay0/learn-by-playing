@@ -108,5 +108,5 @@ const paint=()=>{document.documentElement.classList.toggle('alt',!!S.alt);$('alt
 function go(){let v=location.hash.slice(1);if(!['les','sim','tips'].includes(v))v=S.tab||'les';S.tab=v;save();dk?.stop();sm?.stop();for(const x of['les','sim','tips']){$('v-'+x).hidden=x!=v;$('t-'+x).setAttribute('aria-selected',x==v)}if(v=='les')initL();if(v=='sim')vsim()}
 addEventListener('hashchange',go);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{dk?.redraw();sm?.redraw()});const mo=new MutationObserver(()=>{dk?.redraw();sm?.redraw()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
 function start(d){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(d&&d.done)o=d;if(o&&Array.isArray(o.done))S={...S,...o};if(!L[S.les])S.les=0;if(S.sim&&!S.sim.A?.eq)S.sim=null;paint();go()}
-const HT=self.claude?.hot;HT?.snapshot?.(()=>S);HT?.ready?HT.ready(start):start(HT?.data);
+const HT=self.frameElement?null:self.claude?.hot;HT?.snapshot?.(()=>S);HT?.ready?HT.ready(start):start(HT?.data);
 }

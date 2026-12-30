@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>边玩边学装电脑</title>
-<meta name="claude:search" content="A Chinese-language PC building simulator for beginners. Pick up parts and fit them into a 3D motherboard and case: CPU, memory, SSD, cooler, power supply, cables and graphics card, then press power and see what the mistakes do. Twelve guided lessons cover assembly, cable routing, installing Windows and a water cooler, plus six customer orders with compatibility checks, a free build and sixteen broken computers to repair. Blue workbench look. 装机模拟器, 电脑组装, PC builder game.">
+<meta name="claude:search" content="A Chinese-language PC building simulator for beginners. A parts guide explains nine components, current models, how to read model names and which specs matter. Pick up parts and fit them into a 3D motherboard and case: CPU, memory, SSD, cooler, power supply, cables and graphics card, then press power and see what the mistakes do. Twelve guided lessons cover assembly, cable routing, installing Windows and a water cooler, plus six customer orders with compatibility checks, a free build and sixteen broken PCs. 装机模拟器, 电脑组装, PC builder game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&display=swap">
 <style>
@@ -28,7 +28,7 @@ header{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;align-items
 @media(max-height:520px) and (min-width:600px){header h1{display:none}header{padding:4px 12px}#app.d3{height:auto;grid-template:auto auto auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}.d3 #work{display:contents}.d3 #stage{grid-row:2/span 3;position:sticky;top:0;height:calc(100svh - 4px);min-height:240px;align-self:start}.d3 #bar,.d3 #tray,.d3 #side{grid-column:2}.d3 #side{overflow:visible;padding:14px}}
 </style>
 <div id="app" class="d3">
-<header><h1>边玩边学装电脑</h1><nav role="tablist"><button role="tab" data-v="les" id="t-les">装机课</button><button role="tab" data-v="cfg" id="t-cfg">配单</button><button role="tab" data-v="self" id="t-self">自己装</button><button role="tab" data-v="fix" id="t-fix">修电脑</button><button role="tab" data-v="tips" id="t-tips">速查</button></nav></header>
+<header><h1>边玩边学装电脑</h1><nav role="tablist"><button role="tab" data-v="part" id="t-part">认零件</button><button role="tab" data-v="les" id="t-les">装机课</button><button role="tab" data-v="cfg" id="t-cfg">配单</button><button role="tab" data-v="self" id="t-self">自己装</button><button role="tab" data-v="fix" id="t-fix">修电脑</button><button role="tab" data-v="tips" id="t-tips">速查</button></nav></header>
 <section id="work" aria-label="工作台"><div id="stage"><canvas id="cv" role="img" aria-label="电脑和零件的三维画面，可以拖动转视角"></canvas><div id="dots"></div><div id="ring" hidden></div><div id="views"><button data-w="front">正面</button><button data-w="rear">背面</button><button data-a="undo" id="undo">撤销</button></div></div>
 <div id="bar" aria-live="polite"><div class="t"><p>正在准备零件…</p></div></div><div id="tray" aria-label="零件托盘"></div></section>
 <style>
@@ -46,6 +46,17 @@ header{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;align-items
 .bars{display:grid;gap:8px}.bars div{display:grid;grid-template-columns:6em minmax(0,1fr) 4em;gap:10px;align-items:center}.bars u{display:block;background:var(--soft);border-radius:5px;height:20px}.bars i{display:block;height:20px;border-radius:5px;background:var(--btn)}.bars .s i{background:light-dark(#e08a00,#ff9d3c)}.bars span:last-child{text-align:right;font-variant-numeric:tabular-nums}.ck{list-style:none;padding:0;display:grid;gap:8px}.ck li{padding-left:3.6em;position:relative}.ck b{position:absolute;left:0}
 .tips{display:grid;gap:30px 44px}@media(min-width:800px){.tips{grid-template-columns:repeat(2,minmax(0,1fr))}}.tips section{display:grid;gap:10px;align-content:start}.tips table{border-collapse:collapse;width:100%;font-size:15px}.tips td,.tips th{border-top:1px solid var(--line);padding:8px 8px 8px 0;text-align:left;vertical-align:top}.tips a{color:inherit}
 </style>
+<style>
+#v-part{gap:34px}#v-part section{display:grid;gap:12px}#v-part>section>p,.gh p{max-width:44em}.hero{background:var(--blue);color:#fff;border-radius:18px;display:grid;overflow:hidden}.hero>div{padding:22px;display:grid;gap:12px;align-content:center;justify-items:start}.hero h2{font-size:36px}.hero button{background:#fff;color:#2450c4;border-color:#fff}.hero figure{margin:0;padding:10px;display:grid;place-items:center}.hero img,.hero svg{width:min(100%,380px);height:auto}@media(min-width:760px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.hero>div{padding:36px}.hero figure{order:-1;padding:22px 0 22px 30px}}
+.nw{display:grid}.nw div{display:grid;gap:2px 20px;padding:11px 0;border-top:1px solid var(--line)}.nw span{color:var(--mut)}@media(min-width:760px){.nw div{grid-template-columns:1.5fr 1fr 1.5fr}}
+.dc{display:grid;gap:8px}.nm{display:flex;flex-wrap:wrap;gap:5px}.nm button{font-size:19px;font-weight:700;padding:6px 12px}.nm button[aria-pressed=true]{background:var(--gold);color:#151923;border-color:var(--gold)}
+.pr{display:grid;gap:26px}.pr>div{display:grid;gap:14px 32px}.pr h3{font-size:18px;padding-bottom:6px;border-bottom:4px solid var(--btn)}.pr .g1 h3{border-color:var(--line)}.pr .g0 h3{border-color:var(--line);border-bottom-style:dashed;color:var(--mut)}.pr .use{color:var(--mut)}@media(min-width:760px){.pr>div{grid-template-columns:repeat(2,minmax(0,1fr))}.pr h3{grid-column:1/-1}}
+.ty{background:var(--soft);border-radius:18px;padding:20px}.sg{display:grid;gap:6px}.sg>span{font-size:14px;color:var(--mut)}.sg button{padding:4px 12px}.sg button[aria-pressed=true]{background:var(--btn);color:var(--bti);border-color:var(--btn)}.ty .bars u{background:var(--bg)}.ty .bars>div{grid-template-columns:6.2em minmax(0,1fr) 5.6em}
+@media(max-width:600px){.ty .bars>div{grid-template-columns:4.9em minmax(0,1fr) 4.7em;gap:8px}nav button{padding:6px 8px;font-size:15px}}
+.vd{border-radius:10px;padding:10px 12px;background:light-dark(#dff3e8,#173a2a)}.vd.no{background:light-dark(#fde6d8,#46281a)}.ty .vd{background:light-dark(#d3eddf,#173a2a)}.ty .vd.no{background:light-dark(#fbdcc9,#46281a)}
+.two{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.sh{display:grid;gap:4px;align-content:start;text-align:left;padding:12px 14px}.sh span{font-size:15px;line-height:1.4;color:var(--mut)}.sh.yes{border-color:var(--good);box-shadow:0 0 0 2px var(--good)}.sh.nope{border-color:var(--bad)}.src{font-size:14px}.src a{color:inherit}
+</style>
+<main id="v-part" class="page" hidden></main>
 <main id="v-cfg" class="page" hidden></main>
 <main id="v-tips" class="page" hidden><div class="tips">
 <section><h2>装机顺序</h2><ol><li>桌上：CPU、内存、固态、散热器</li><li>主板进机箱，拧螺丝</li><li>电源进机箱，风扇朝下</li><li>接线：24 针、CPU 供电、开机键、USB、风扇</li><li>显卡，再插显卡供电线</li><li>显示器线插显卡，接电，开机</li><li>BIOS 里看温度，打开 EXPO 或 XMP</li><li>理线，盖上侧板</li><li>装系统、装驱动、改刷新率</li></ol></section>
@@ -60,5 +71,5 @@ header{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;align-items
 <section><h2>这个模拟器简化了什么</h2><p>零件型号是编的，价格、帧数、温度都是示意，只为了看清谁影响谁，不能当报价和跑分用。画面里始终是同一块大主板，机箱只有一种样子。水冷只做了 240 冷排一款，没有做分体水冷和灯效。安装程序只保留了容易出错的几步，激活和登录账号没有做。</p></section>
 </div></main>
 </div>
-<script src="lib/three.min.js"></script><script src="sim.js"></script><script src="lessons.js"></script><script src="scene.js"></script><script src="app.js"></script>
+<script src="lib/three.min.js"></script><script src="sim.js"></script><script src="lessons.js"></script><script src="scene.js"></script><script src="parts.js"></script><script src="guide.js"></script><script src="app.js"></script>
 </body></html>

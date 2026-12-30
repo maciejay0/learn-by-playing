@@ -1,7 +1,7 @@
 // 界面：把手里的零件、目标点、按住往下压这些手法，翻译成 Sim 的动作
 {
 const $=i=>document.getElementById(i),cl=o=>JSON.parse(JSON.stringify(o)),KEY='pc-coach-1',R=Math.round;
-let D={tab:'les',les:0,done:[],ord:0,cfg:{},passed:[],self:null,fix:0,fixed:[]};
+let D={tab:'part',pk:[],pi:0,les:0,done:[],ord:0,cfg:{},passed:[],self:null,fix:0,fixed:[]};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 let S=Sim.blank(),Q=Sim.pick(Sim.DEF),W=null,hist=[],msg='',bad=0,info=null,step=0,hint=0,scr='off',post=null,bt=[],th={},ready=0,moves=0,slips=0,won=0,ans='',rep=0,busy=0,sp=0;
 const AIO=()=>!!Q.cool.aio,nx=()=>Sim.post(S,Q).next,cfgQ=(o,neat)=>({...Sim.pick({...Sim.DEF,...o}),neat});
@@ -145,14 +145,15 @@ let sent=0;function cfg(){const i=D.ord,o=Sim.ORD[i],c=D.cfg[i]=D.cfg[i]||{...(o
  <div><h2>${sum.toLocaleString('en-US')} 元</h2><div class="bars"><div class="${sum>o.b?'s':''}"><span>预算用了</span><u><i style="width:${Math.min(100,sum/o.b*100)}%"></i></u><span>${R(sum/o.b*100)}%</span></div></div>${perf}<div class="row"><button class="go" data-a="send">交给客人看</button>${hint?'':'<button data-a="hint">给我提示</button>'}</div>${hint?`<p class="hint">${o.tip}</p>`:''}${res}<p class="mut">型号是编的，价格和帧数是示意。内存标得贵，是因为 2026 年底真的很贵。</p></div></div>`}
 const spec=(k,x)=>{const t={cpu:`${x.sock}，${x.w} W`,mb:`${x.sock}，DDR${x.ddr}`,ram:'',gpu:x.len?`长 ${x.len} cm，${x.w} W`:'',cool:`高 ${x.h} cm，压 ${x.tdp} W`,ssd:'',psu:'',box:`显卡 ≤${x.gpu} cm，散热器 ≤${x.cool} cm`}[k];return t?'，'+t:''};
 /* ---------- 事件 ---------- */
-function route(){let v=location.hash.slice(1);if(!['les','cfg','self','fix','tips'].includes(v))v=D.tab||'les';go(v)}
-function go(v){D.tab=v;save();for(const k of['les','cfg','self','fix','tips'])$('t-'+k).setAttribute('aria-selected',k==v);const d=is3();$('app').classList.toggle('d3',d);$('work').hidden=$('side').hidden=!d;$('v-cfg').hidden=v!='cfg';$('v-tips').hidden=v!='tips';hint=0;sent=0;W=null;scrollTo(0,0);if(v=='cfg')cfg();if(d&&ready){Scene.size();v=='les'?openLes(D.les):v=='self'?openSelf():openFix(D.fix)}}
+function route(){let v=location.hash.slice(1);if(!['part','les','cfg','self','fix','tips'].includes(v))v=D.tab||'part';go(v)}
+function go(v){D.tab=v;save();for(const k of['part','les','cfg','self','fix','tips'])$('t-'+k).setAttribute('aria-selected',k==v);const d=is3();$('app').classList.toggle('d3',d);$('work').hidden=$('side').hidden=!d;$('v-cfg').hidden=v!='cfg';$('v-tips').hidden=v!='tips';$('v-part').hidden=v!='part';hint=0;sent=0;W=null;scrollTo(0,0);if(v=='cfg')cfg();if(v=='part')Guide.open(D,save);if(d&&ready){Scene.size();v=='les'?openLes(D.les):v=='self'?openSelf():openFix(D.fix)}}
 const A={undo(){if(!hist.length||S.on)return;W=null;const k={};for(const x of['os','dg','dm','mk','expo','hz','bootf'])k[x]=S[x];S={...hist.pop(),...k,on:0};say('退回了一步。');sync();check()},hint(){hint=1;D.tab=='cfg'?cfg():draw();if(D.tab=='les'&&stp()?.at&&!W&&!stp().v)Scene.look(stp().it=='hdmi'||stp().it=='ac'?'rear':home())},auto,again(){openLes(D.les)},nextl(){openLes(D.les+1)},toself(){location.hash='self'},power,off(){act('off');W=null;sync();draw()},sw(){act('sw');draw();check()},
  bios(){if(!post?.ok)return;scr='bios';draw();check()},desk(){if(!post?.ok||nx()!='sys')return;scr='desk';draw();check()},reboot(){if(!S.on)return;say('重新启动…');reboot();sync();draw()},busb(){act('bootf',{d:'usb'});draw()},bssd(){act('bootf',{d:'ssd'});draw()},
  setup(){if(nx()!='usb')return;scr='setup';sp=0;draw();check()},snext(){sp=1;draw()},dusb(){act('install',{d:'usb'});draw()},dssd(){if(!act('install',{d:'ssd'}).ok){draw();return}scr='copy';say('正在把系统复制到固态…');draw();bt.push(setTimeout(()=>{if(!S.on)return;say('文件拷完了，机器正在重启。');reboot();sync();draw()},3000));check()},
  oobe(){if(nx()!='oobe')return;scr='oobe';draw()},onext(){if(act('oobe').ok)scr='desk';draw();check()},drvg(){act('drv',{k:'g'});draw();check()},drvm(){act('drv',{k:'m'});draw();check()},mkoff(){act('mk',{w:'off'});draw();check()},mkpack(){act('mk',{w:'pack'});draw()},mkcopy(){act('mk',{w:'copy'});draw()},skip(){if(act('osskip').ok){say('系统和驱动都装好了，直接进桌面。');scr='desk'}draw();check()},expo(){act('bios',{expo:!S.expo});draw();check()},hz60(){act('hz',{hz:60});draw();check()},hz144(){act('hz',{hz:144});draw();check()},rep(){rep=1;draw()},newself(){openSelf(1)},nextf(){openFix(D.fix+1)},againf(){openFix(D.fix)},
  send(){sent=1;cfg()},nexto(){D.ord++;sent=hint=0;save();cfg();scrollTo(0,0)},build(){D.self={c:{...D.cfg[D.ord]},s:Sim.blank()};save();location.hash='self'}};
 document.addEventListener('click',e=>{const f=e.target.closest('[data-fp]');if(f&&W?.it=='fp'){act('fp',{p:f.dataset.fp});fin();return}const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.les!=null&&b.closest('#v-part')){D.les=+d.les;location.hash='les';return}if(b.closest('#v-part')&&Guide.click(b))return;
  if(d.v)location.hash=d.v;else if(d.b)BB[d.b]?.();else if(d.i)take(d.i);else if(d.t)aim(d.t);else if(d.w)Scene.look(d.w=='rear'?'rear':S.board?'case':'board');else if(d.l){openLes(+d.l);scrollTo(0,0)}else if(d.f){openFix(+d.f);scrollTo(0,0)}else if(d.o){D.ord=+d.o;sent=hint=0;save();cfg()}else if(d.a)A[d.a]?.()});
 document.addEventListener('change',e=>{const k=e.target.dataset?.p;if(k){D.cfg[D.ord][k]=e.target.value;sent=0;save();cfg();$('p-'+k)?.focus()}});
 document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('.press');if(b){e.preventDefault();pressDown(b)}});for(const x of['pointerup','pointercancel'])addEventListener(x,pressUp);
@@ -160,7 +161,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('.press,#stage')
 document.addEventListener('keydown',e=>{if(e.key!=' '&&e.key!='Enter')return;const b=e.target.closest?.('.press');if(b){e.preventDefault();if(!e.repeat)pressDown(b)}const f=e.target.closest?.('[data-fp]');if(f){e.preventDefault();f.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});document.addEventListener('keyup',e=>{if(e.key==' '||e.key=='Enter')pressUp()});
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v!=D.tab)route()});
 function start(d){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(d&&d.done)o=d;if(o&&Array.isArray(o.done))D={...D,...o};if(!LES[D.les])D.les=0;if(!Sim.FIX[D.fix])D.fix=0;if(!Sim.ORD[D.ord])D.ord=0;if(D.self&&!Object.values(Sim.pick(D.self.c||{})).every(Boolean))D.self=null;
- setTimeout(()=>{try{th=Scene.init($('cv'));ready=1}catch(e){$('bar').innerHTML='<div class="t"><p>这台设备的浏览器打不开三维画面，装机和修电脑用不了。配单和速查可以正常用。</p></div>';console.error(e)}route()},30)}
-const H=self.claude?.hot;H?.snapshot?.(()=>D);H?.ready?H.ready(start):start(H?.data);
+ setTimeout(()=>{try{th=Scene.init($('cv'));ready=1}catch(e){$('bar').innerHTML='<div class="t"><p>这台设备的浏览器打不开三维画面，装机和修电脑用不了。认零件、配单和速查可以正常用。</p></div>';console.error(e)}route()},30)}
+const H=self.frameElement?null:self.claude?.hot;H?.snapshot?.(()=>D);H?.ready?H.ready(start):start(H?.data);
 window.PC={get S(){return S},get W(){return W},get D(){return D},get step(){return step},get won(){return won},get scr(){return scr},get msg(){return msg},get busy(){return busy},tap,Q:()=>Q};
 }
