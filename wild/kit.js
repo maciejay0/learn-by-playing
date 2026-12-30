@@ -1,4 +1,4 @@
-/* 看表情、电工、网络安全、穿搭四门课共用：标签页、课程播放、存档。
+/* 荒野求生自己的一份（从看表情等四门课 v1 改来）：标签页、课程播放、存档。比原版多了「看答案」，答对后把「下一步」滚到眼前。
    课程：{n 课名, s:[步骤], end 小结}
    步骤：h 讲解；ask 选择题 {q,o,a,w}；w 动手题（由各课的 A.widget 画，做对时调 Kit.ok）；hint 提示；set 进入时把舞台摆成什么样 */
 self.Kit=(()=>{
@@ -14,11 +14,11 @@ function vles(){const L=A.les,l=L[S.les],s=step(),chips=`<div class="chips" id="
   let b='';if(s.ask){const q=s.ask;b=`<h3>${q.q}</h3><div class="opt">${q.o.map((o,i)=>`<button data-a="ask" data-i="${i}" ${R.ok||R.pick.includes(i)?'disabled':''} class="${R.pick.includes(i)?(i==q.a?'y':'x'):''}">${o}</button>`).join('')}</div>`}
   if(s.w)b+=A.widget(s,R);
   const free=!s.ask&&!s.w;
-  return chips+`<div class="steps" role="img" aria-label="第 ${R.i+1} 步，共 ${l.s.length} 步">${l.s.map((_,i)=>`<i class="${i<R.i?'d':i==R.i?'n':''}"></i>`).join('')}</div><h2>${s.t||l.n}</h2><div style="display:grid;gap:10px">${f(s.h)}</div>${b}<div id="fb" aria-live="polite">${R.ok&&R.msg?`<p class="say y">${R.msg}</p>`:R.bad?`<p class="say x">${R.bad}</p>`:''}</div>${R.hint&&s.hint?`<p class="hint">${f(s.hint)}</p>`:''}<div class="row sp"><div class="row"><button data-a="back" ${R.i?'':'disabled'}>上一步</button>${s.hint&&!R.hint&&!R.ok?'<button data-a="hint">要提示</button>':''}${s.auto&&!R.ok?'<button data-a="auto">替我做</button>':''}</div><button class="go" data-a="next" ${free||R.ok?'':'disabled'}>${R.i+1<l.s.length?'下一步':'学完这课'}</button></div>`}
-const ok=m=>{if(R.ok)return;R.ok=true;R.msg=m||'';R.bad='';draw()},no=m=>{if(R.ok)return;R.bad=m;draw()};
+  return chips+`<div class="steps" role="img" aria-label="第 ${R.i+1} 步，共 ${l.s.length} 步">${l.s.map((_,i)=>`<i class="${i<R.i?'d':i==R.i?'n':''}"></i>`).join('')}</div><h2>${s.t||l.n}</h2><div style="display:grid;gap:10px">${f(s.h)}</div>${b}<div id="fb" aria-live="polite">${R.ok&&R.msg?`<p class="say y">${R.msg}</p>`:R.bad?`<p class="say x">${R.bad}</p>`:''}</div>${R.hint&&s.hint?`<p class="hint">${f(s.hint)}</p>`:''}<div class="row sp"><div class="row"><button data-a="back" ${R.i?'':'disabled'}>上一步</button>${s.hint&&!R.hint&&!R.ok?'<button data-a="hint">要提示</button>':''}${!free&&!R.ok?'<button data-a="auto">看答案</button>':''}</div><button class="go" data-a="next" ${free||R.ok?'':'disabled'}>${R.i+1<l.s.length?'下一步':'学完这课'}</button></div>`}
+const ok=m=>{if(R.ok)return;R.ok=true;R.msg=m||'';R.bad='';draw();$('side').querySelector('[data-a=next]')?.scrollIntoView({block:'nearest'})},no=m=>{if(R.ok)return;R.bad=m;draw()};
 const on={les(d){S.les=+d.i;S.tab='les';enter(0)},
   ask(d){const q=step().ask,i=+d.i;R.pick.push(i);if(i==q.a)ok(q.w);else no(q.x?.[i]||'不是这个，再想想。')},
-  back(){enter(R.i-1)},hint(){R.hint=true;draw()},auto(){step().auto(R);ok(step().say||'替你做好了，看一眼是怎么做的，再往下走。')},
+  back(){enter(R.i-1)},hint(){R.hint=true;draw()},auto(){const q=step().ask;if(q){R.pick.push(q.a);ok(q.w)}else{A.solve?.(step());ok(step().say||'答案摆好了，看一眼再往下走。')}},
   next(){const l=A.les[S.les];if(R.i+1<l.s.length)enter(R.i+1);else{R.end=true;if(!S.done.includes(S.les))S.done.push(S.les);A.leave?.();draw(1)}},
   tab(d){S.tab=d.v;A.tab?.(d.v);if(d.v=='les')enter(R.i);else draw(1)}};
 function boot(a){A=a;S={done:[],les:0,tab:'les',...JSON.parse(JSON.stringify(A.state||{}))};document.querySelector('nav').innerHTML=A.tabs.map(([v,n])=>`<button role="tab" data-a="tab" data-v="${v}">${n}</button>`).join('');
