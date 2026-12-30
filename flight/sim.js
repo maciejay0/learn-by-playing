@@ -5,14 +5,17 @@
   const M = 1111, SW = 16.17, B = 10.91, C = 1.49, IX = 1285, IY = 1825, IZ = 2667;
   const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
   const lerp = (a, b, t) => a + (b - a) * t;
-  const RWY = { len: 1500, half: 20, papi: 300 };
+  const RWY = { len: 1500, half: 20, papi: 300, flat: 7000, type: 'c172' };
+  // 小机场 1500 米；客机和战斗机用 3000 米的大跑道，周围平地也更大
+  const FIELD = { c172: { len: 1500, half: 20, papi: 300, flat: 7000 }, jet: { len: 3000, half: 22.5, papi: 400, flat: 17000 } };
+  const setField = t => Object.assign(RWY, FIELD[t == 'c172' ? 'c172' : 'jet'], { type: t });
 
   // 地形：机场周围 7 公里是平地，再往外是山丘
   function noise(x, y) {
     return Math.sin(x * 1.3 + 1.7 * Math.sin(y * .9)) * .5 + Math.sin(y * 1.7 + x * .6 + 2) * .3 + Math.sin(x * 3.1 - y * 2.3) * .2;
   }
   function ground(n, e) {
-    const d = Math.hypot(n - 750, e), k = clamp((d - 7000) / 6000, 0, 1);
+    const d = Math.hypot(n - 750, e), k = clamp((d - RWY.flat) / 6000, 0, 1);
     return k * k * (3 - 2 * k) * Math.max(0, 230 + 300 * noise(n / 2600, e / 2600));
   }
 
@@ -25,10 +28,11 @@
   function create() {
     return {
       n: 0, e: 0, h: 0, vn: 0, ve: 0, vd: 0, q: [1, 0, 0, 0], p: 0, qq: 0, r: 0,
-      ctl: { x: 0, y: 0, rud: 0, thr: 0, brake: 0, flap: 0 }, trim: 0, flap: 0, pw: 0,
+      ctl: { x: 0, y: 0, rud: 0, thr: 0, brake: 0, flap: 0, gear: 1, spoil: 0, rev: 0 }, trim: 0, flap: 0, pw: 0,
       assist: { trim: true, rudder: true }, fail: { engine: false, pitot: false },
-      wind: { n: 0, e: 0, gust: 0 }, t: 0, ground: false, contacts: 0, airT: 0, crash: null, td: null, tdList: [], _dp: 1, hdRef: null, psRef: null, _V: 0, _rho: 1.225, sf: [0, 0, 0],
-      thRef: 0, phRef: 0, drop: 1, ias: 0, alt: 0, vs: 0, hdg: 0, pitch: 0, bank: 0, agl: 0, ball: 0, turn: 0, rpm: 0, horn: false, stall: 0, alpha: 0, pitotP: 0, gx: 0, gy: 0, nz: 1
+      wind: { n: 0, e: 0, gust: 0 }, t: 0, ground: false, slip: false, beRef: 0, contacts: 0, airT: 0, crash: null, td: null, tdList: [], _dp: 1, hdRef: null, psRef: null, _V: 0, _rho: 1.225, sf: [0, 0, 0],
+      thRef: 0, phRef: 0, drop: 1, ias: 0, alt: 0, vs: 0, hdg: 0, pitch: 0, bank: 0, agl: 0, ball: 0, turn: 0, rpm: 0, horn: false, stall: 0, alpha: 0, pitotP: 0, gx: 0, gy: 0, nz: 1,
+      type: 'c172', cg: 1.29, gear: 1, spoil: 0, pwL: 0, pwR: 0, mach: 0, gl: 0, ap: null, athr: 0, gmRef: null, ab: 0
     };
   }
   function fromEuler(ph, th, ps) {
@@ -48,6 +52,7 @@
   }
   // 按给定速度和高度摆好一架配平过的飞机
   function place(S, o) {
+    if (o.type && o.type != 'c172') return root.Jets.place(S, o, setField); setField('c172');
     const k = Object.assign({ n: 0, e: 0, alt: 0, kt: 0, hdg: 0, flap: 0, thr: 0, gamma: 0, trimErr: 0 }, o);
     Object.assign(S, create(), { wind: S.wind, assist: S.assist, fail: { engine: false, pitot: false } });
     S.n = k.n; S.e = k.e; S.ctl.flap = k.flap; S.flap = FL[k.flap]; S.ctl.thr = S.pw = k.thr;
@@ -85,20 +90,24 @@
       if (Math.abs(c.y) < .05) {
         if (al > .19) S.thRef -= .12 * dt;
         const er = S.thRef - th; S.trim = clamp(S.trim + er * .9 * dt, -.35, .8); ele += clamp(2.2 * er, -.5, .5) - .55 * S.qq;
-      } else S.thRef = th + S.qq * .25;
+      } else { S.thRef = th + S.qq * .25; if (al < .19 || c.y < 0) S.trim = clamp(S.trim + c.y * .13 * dt, -.35, .8); } // 有辅助时，一直拖着就一直抬
       if (Math.abs(c.x) < .05) {
         // 机翼水平时顺便守住航向，省得慢慢偏
         const ps = Math.atan2(R[3], R[0]); let ref = S.phRef;
-        if (!ref) { if (S.psRef == null) { if (Math.abs(ph) < .03) S.psRef = ps; } else ref = clamp(1.2 * Math.atan2(Math.sin(S.psRef - ps), Math.cos(S.psRef - ps)), -.06, .06); }
+        if (!ref && S.assist.rudder == 'hold' && S.slip) ref = 0; else if (!ref) { if (S.psRef == null) { if (Math.abs(ph) < .03) S.psRef = ps; } else ref = clamp(1.2 * Math.atan2(Math.sin(S.psRef - ps), Math.cos(S.psRef - ps)), -.06, .06); }
         const er = ref - ph; ail += clamp(1.6 * er, -.6, .6) - .5 * S.p; }
-      else { S.psRef = null; S.phRef = ph + S.p * .3; if (Math.abs(S.phRef) < .07) S.phRef = 0; S.phRef = clamp(S.phRef, -.8, .8); }
+      else { S.psRef = null; S.phRef = ph + S.p * .3; if (Math.abs(S.phRef) < (S.slip ? .015 : .07)) S.phRef = 0; S.phRef = clamp(S.phRef, -.8, .8); }
+      if (S.slip) ail += 2.1 * be; // 侧滑时机翼会自己往下风边倒，辅助帮忙顶住
     } else { S.thRef = th; S.phRef = 0; S.psRef = null; }
+    if (S.soft && air) ele -= S.soft * Math.atan2(-S.vd, Math.max(20, V)); // 配平课：压住长周期的上下起伏，好看清配平的效果
     ele = clamp(ele, -1, 1); ail = clamp(ail, -1, 1);
     const eng = S.fail.engine ? 0 : c.thr; S.pw += (eng - S.pw) * Math.min(1, dt / .7);
     const tm = Math.max(0, 2700 - 1439 * Math.pow(Math.max(0, u) / 62, 1.5)) * rho / 1.225, T = tm * S.pw;
     const nEng = -190 * S.pw * clamp(1.3 - V / 70, .4, 1.2);
     if (S.assist.rudder) {
-      if (air) rud += clamp(-nEng / Math.max(500, .0184 * Q * B) + 2.6 * be, -.8, .8);
+      // 侧风着陆用：踩着脚舵时机头跟着走，松开就守住当前的侧滑；升高以后慢慢回到不侧滑
+      if (air && S.assist.rudder == 'hold') { if (Math.abs(c.rud) > .05) { S.beRef = clamp(be + S.r * -.25, -.35, .35); S.slip = true; } else if (S.agl > 260) S.beRef *= Math.exp(-dt / 2); if (Math.abs(S.beRef) < .01) { S.beRef = 0; S.slip = false; } const hold = (Math.abs(c.rud) > .05 ? 0 : 2.6 * (be - S.beRef)) - .8 * S.r; rud = rud * .55 + clamp(-nEng / Math.max(500, .0184 * Q * B) + (S.slip ? -3.4 * S.beRef : 0) + hold, -.9, .9); }
+      else if (air) rud += clamp(-nEng / Math.max(500, .0184 * Q * B) + 2.6 * be, -.8, .8);
       else { // 地面：松开脚舵时帮忙稳住机头方向
         const ps = Math.atan2(R[3], R[0]);
         if (Math.abs(c.rud) > .05 || S.hdRef == null) S.hdRef = ps + S.r * .4;
@@ -165,23 +174,24 @@
   function derive(S, dt, init) {
     const R = mat(S.q), kk = (tau) => init ? 1 : Math.min(1, dt / tau);
     S.pitch = Math.asin(clamp(-R[6], -1, 1)) * D; S.bank = Math.atan2(R[7], R[8]) * D; S.hdg = (Math.atan2(R[3], R[0]) * D + 360) % 360;
-    S.alt = Math.max(0, (S.h - 1.29) * FT); S.agl = Math.max(0, (S.h - 1.29 - ground(S.n, S.e)) * FT); S.vsNow = -S.vd * FT * 60; S.vs += (S.vsNow - S.vs) * kk(.8);
+    S.alt = Math.max(0, (S.h - S.cg) * FT); S.agl = Math.max(0, (S.h - S.cg - ground(S.n, S.e)) * FT); S.vsNow = -S.vd * FT * 60; S.vs += (S.vsNow - S.vs) * kk(.8);
     const cas = init ? Math.hypot(S.vn - S.wind.n, S.ve - S.wind.e, S.vd) * Math.sqrt(1.225 * Math.exp(-S.h / 9500) / 1.225) * KT : S._V * Math.sqrt(S._rho / 1.225) * KT;
-    S.trueIas = casToIas(cas);
+    S.trueIas = S.type == 'c172' ? casToIas(cas) : cas; S.mach = cas / KT * Math.sqrt(1.225 / (1.225 * Math.exp(-S.h / 9500))) / (340 - Math.min(S.h, 11000) * .0041);
     if (S.fail.pitot) { if (!S.pitotP) { S.pitotP = 1; S.pi0 = S.trueIas; S.pa0 = S.alt; } S.ias = Math.max(0, S.pi0 + (S.alt - S.pa0) * .09); }
     else { S.pitotP = 0; S.ias += (S.trueIas - S.ias) * kk(.15); }
     S.turn += (S.r * D * Math.cos(S.bank / D) + S.qq * D * Math.sin(S.bank / D) - S.turn) * kk(.4);
+    if (S.type != 'c172') { S.rpm = 1000 + S.pw * 1500; S.gs = Math.hypot(S.vn, S.ve) * KT; return; }
     S.rpm += ((S.fail.engine && S._V < 25 ? 0 : S.fail.engine ? 550 + 6 * (S._V || 0) : 650 + Math.sqrt(S.pw) * 1650 + 6.5 * (S._V || 0) * (.25 + .75 * S.pw)) - S.rpm) * kk(.3);
     S.gs = Math.hypot(S.vn, S.ve) * KT;
   }
   function step(S, dt) {
     if (S.crash) return; const k = Math.max(1, Math.ceil(dt * 200)), d = dt / k;
-    for (let i = 0; i < k && !S.crash; i++) sub(S, d); S.t += dt; derive(S, dt);
+    for (let i = 0; i < k && !S.crash; i++) S.type == 'c172' ? sub(S, d) : root.Jets.sub(S, d); S.t += dt; derive(S, dt);
   }
   // 从 PAPI 灯位置看，飞机在几度的下滑线上
   const slope = S => Math.atan2((S.h - 1.3), RWY.papi - S.n) * D;
   const papi = S => { const g = slope(S); return S.n > RWY.papi - 30 ? 0 : [2.5, 2.83, 3.17, 3.5].map(x => g > x ? 1 : 0).reduce((a, b) => a + b, 0); };
 
-  root.Sim = { create, place, step, ground, slope, papi, mat, RWY, D, KT, FT, clamp, lerp };
+  root.Sim = { create, place, step, setField, fromEuler, derive, ground, slope, papi, mat, RWY, D, KT, FT, clamp, lerp };
 })(typeof window === 'undefined' ? globalThis : window);
 if (typeof module !== 'undefined') module.exports = globalThis.Sim;

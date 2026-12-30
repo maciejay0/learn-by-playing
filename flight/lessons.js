@@ -44,7 +44,7 @@
         { say: '再往右来一次，20 度。', hi: 'stick', tgt: { bank: [14, 28] }, ok: S => S.bank > 14 && S.bank < 32, hold: 2.5 },
         { say: '改平。', hi: 'stick', tgt: { bank: [-4, 4] }, ok: S => abs(S.bank) < 4, hold: 2 },
         { say: '现在不动杆，把油门收到底。听声音变小，再看升降表：飞机开始下降。', hi: 'thr', ok: S => S.ctl.thr < .08 && S.vs < -200, hold: 1.5, tip: '左边的竖条是油门，往下拉。' },
-        { say: '油门推满。看，不用拉杆，它自己就升起来了。', hi: 'thr', ok: S => S.ctl.thr > .92 && S.vs > 150, hold: 2, tip: '推满后等几秒，让速度回来。' }],
+        { say: '油门推满。看，不用拉杆，它自己就升起来了。', hi: 'thr', on: S => { S.thRef = Math.max(S.thRef, .06); }, /* 真飞机加动力会自己抬一点头，姿态辅助不能把它压住 */ ok: S => S.ctl.thr > .92 && S.vs > 150, hold: 2, tip: '推满后等几秒，让速度回来。' }],
       end: () => ['记一句话就够：<b>杆管姿态和速度，油门管高低</b>。后面降落全靠它。']
     },
     {
@@ -52,11 +52,11 @@
       why: ['真飞机的杆是有力的。速度一变，杆就会顶你的手。一直用力拉着，几分钟就累了，还没法腾手看地图。',
         '<b>配平轮</b>就是用来消掉这股力的。顺序永远是：<b>先用杆摆好姿态，再转配平，直到松手也不跑</b>。',
         '这一课关掉了自动配平，而且故意把配平调歪了，你来修好它。'],
-      init: S => { S.assist = { trim: false, rudder: true }; place(S, { n: -4000, alt: 2500, kt: 96, thr: .7, msl: 1, trimErr: -.12 }); },
+      init: S => { S.assist = { trim: false, rudder: true }; place(S, { n: -4000, alt: 2500, kt: 96, thr: .7, msl: 1, trimErr: -.12 }); S.soft = 1; },
       steps: [
         { say: '先别碰杆。看，机头自己在往下掉，因为配平歪了。', ok: S => S.pitch < -2 || S.vs < -400, hold: .8 },
         { say: '拉杆，把机头放回天地线，然后稳稳拉住。', hi: 'stick', tgt: { vs: [-300, 300] }, ok: S => abs(S.vs) < 350, hold: 2.5 },
-        { say: '拉住别松，同时点「配平」的「抬头」。每点几下，就把杆松一点，直到完全松手也能平飞。', hi: 'trim', tgt: { vs: [-300, 300] }, ok: S => abs(S.ctl.y) < .06 && abs(S.vs) < 300, hold: 7, tip: '松手后机头还往下掉，就再点抬头；往上翘，就点低头。每次两三下，等它反应。' },
+        { say: '拉住别松，同时点「配平」的「抬头」。每点几下，就把杆松一点，直到完全松手也能平飞。', hi: 'trim', tgt: { vs: [-300, 300] }, ok: S => abs(S.ctl.y) < .06 && abs(S.vs) < 300, hold: 5, tip: '松手后机头还往下掉，就再点抬头；往上翘，就点低头。每次两三下，等它反应。' },
         { say: '保持 2500 英尺，上下 150 英尺以内，坚持 20 秒。', hi: 'alt', tgt: { alt: [2350, 2650] }, ok: S => near(S.alt, 2500, 150), hold: 20, keep: 1, tip: '低了就轻轻抬一点头，高了就轻轻低一点。别追着指针跑，先摆姿态再等它变。' }],
       tick: (S, c) => { if (c.i == 3) { c.m.hi = Math.max(c.m.hi ?? 0, abs(S.alt - 2500)); } },
       end: (S, c) => ['配平不是用来操纵飞机的，是用来<b>让手休息</b>的。先用杆，后用配平。']
@@ -162,7 +162,7 @@
         { say: '跑道就在正前方。它左边有四盏灯，太远看不清，所以在地图下面放大给你看：现在是两红两白。', tap: '看到了' },
         { say: '速度在白弧里，放全襟翼 30 度，再补一点油门。', hi: 'flap', ok: S => S.ctl.flap == 3, hold: .5 },
         { say: S => onFinal(S), live: 1, hi: 'thr', tgt: { ias: [60, 72] }, ok: S => S.agl < 60 && S.n > -900, hold: .05, no: S => S.n < -250 && S.agl < 40 ? '太早太低了，会落在跑道外面。看到三红就要加油门。' : S.n > 900 ? '飞过头了，剩下的跑道不够停。这种时候应该复飞。' : '' },
-        { say: '过入口了。油门收光，眼睛看跑道尽头，轻轻带杆让下沉变慢。', hi: 'thr', ok: S => S.contacts > 0, hold: .05, tip: '手指往下拖一点点，让它自己落下去，别往上飘。', no: S => S.n > 1200 ? '飘得太远了。油门没收光，或者带杆太多。这时应该复飞。' : '' },
+        { say: '过入口了。油门收光，眼睛看跑道尽头，轻轻带杆让下沉变慢。', hi: 'thr', ok: S => S.contacts > 0, hold: .05, tip: '手指往下拖一点点，让它自己落下去，别往上飘。', no: S => S.contacts > 0 && !S.td?.paved ? '落在跑道外面了。五边上先对准中线，再管高低；对不准就复飞。' : S.n > 1200 ? '飘得太远了。油门没收光，或者带杆太多。这时应该复飞。' : '' },
         { say: '主轮接地！机头轻轻放下，脚舵保持方向，踩刹车。', hi: 'brake', ok: S => S.gs < 3 && S.ground, hold: .5, no: S => S.n > 1560 ? '冲出跑道尽头了。接地后要马上刹车，油门确认收光。' : abs(S.e) > 24 && S.ground ? '落地后跑偏出了跑道。' : '' }],
       end: S => tdLines(S)
     },
@@ -239,14 +239,31 @@
         { say: '左转到航向 270，这是二边。继续爬升到 1000 英尺。', hi: 'hdg', tgt: { hdg: 270, ias: [68, 85] }, ok: S => abs(ang(S.hdg, 270)) < 18 && S.e < -900, hold: .1 },
         { say: '左转到航向 180，进入三边。到 1000 英尺改平，油门收到 60% 左右。', hi: 'hdg', tgt: { hdg: 180, alt: [900, 1150] }, ok: S => abs(ang(S.hdg, 180)) < 15 && near(S.alt, 1020, 180) && S.n < 1900, hold: 1, tip: S => S.alt > 1180 ? '高了：低头，油门收到 60%。' : S.alt < 860 ? '低了：抬一点头。' : '保持航向 180，跑道应该在你左边。' },
         { say: '和跑道平行往南飞，保持 1000 英尺。跑道入口到你正左边时，开始准备下降。', hi: 'alt', tgt: { hdg: 180, alt: [900, 1150] }, ok: S => S.n < 100, hold: .1 },
-        { say: '正切入口：油门收到 35% 左右，放襟翼 10 度，开始下降。', hi: 'flap', tgt: { hdg: 180, ias: [70, 90] }, ok: S => S.ctl.flap >= 1 && S.ctl.thr < .55 && S.n < -1300, hold: .1, tip: S => S.n > -1200 ? '继续往南飞一会儿，跑道会退到左后方。' : '油门收下来，襟翼 10 度。' },
+        { say: '正切入口：油门收到 35% 左右，放襟翼 10 度，开始下降。', hi: 'flap', tgt: { hdg: 180, ias: [70, 90] }, ok: S => S.ctl.flap >= 1 && S.ctl.thr < .55 && S.n < -2000, hold: .1, tip: S => S.n > -1900 ? '继续往南飞一会儿，跑道会退到左后方。' : '油门收下来，襟翼 10 度。' },
         { say: '左转到航向 090，这是四边。襟翼 20 度。坡度别超过 30 度。', hi: 'hdg', tgt: { hdg: 90, ias: [65, 80] }, ok: S => abs(ang(S.hdg, 90)) < 25 && S.e > -950, hold: .1, tip: '三边转四边，左转 90 度。' },
         { say: '左转到航向 360，进入五边，对准跑道。低空转弯，速度不能低于 65。', hi: 'hdg', tgt: { hdg: 0, ias: [65, 78] }, ok: S => abs(ang(S.hdg, 0)) < 22 && abs(S.e) < 260, hold: .5, tip: S => S.e > 100 ? '已经转过头，往左修回中线。' : '看着跑道转，让它滑到机头正前方。' },
         { say: S => S.ctl.flap < 3 && S.agl > 100 && S.ias < 84 && papi(S) >= 2 ? '对准了就放襟翼 30 度。' : onFinal(S), live: 1, hi: 'thr', tgt: { ias: [60, 72] }, ok: S => S.agl < 60 && S.n > -900, hold: .05, no: S => S.n < -250 && S.agl < 40 ? '太低了，会落在跑道外面。' : S.n > 900 ? '太高太远，跑道不够了。真飞就该复飞。' : '' },
-        { say: '油门收光，看跑道尽头，轻轻带杆。', hi: 'thr', ok: S => S.contacts > 0, hold: .05, no: S => S.n > 1250 ? '飘得太远了，应该复飞。' : '' },
+        { say: '油门收光，看跑道尽头，轻轻带杆。', hi: 'thr', ok: S => S.contacts > 0, hold: .05, no: S => S.contacts > 0 && !S.td?.paved ? '落在跑道外面了。五边上先对准中线，再管高低；对不准就复飞。' : S.n > 1250 ? '飘得太远了，应该复飞。' : '' },
         { say: '落地了！刹车，保持中线，停稳。', hi: 'brake', ok: S => S.gs < 3 && S.ground, hold: .5, no: S => S.n > 1560 ? '冲出跑道尽头了。' : '' }],
       tick: (S, c) => { if (c.i == 4) c.m.dv = Math.max(c.m.dv || 0, abs(S.alt - 1020)); if (S.airT > 3) c.m.bk = Math.max(c.m.bk || 0, abs(S.bank)); },
       end: (S, c) => ['你独立飞完了一整圈。真的学飞，这就是放单飞之前反复练的内容。', ...tdLines(S), `三边高度最多偏了 <b>${(c.m.dv || 0) | 0}</b> 英尺，最大坡度 <b>${c.m.bk | 0}</b> 度。`]
+    },
+    {
+      id: 'xw', g: '起降', t: '侧风着陆', s: '斜着飞进来，接地前用脚舵摆正', min: 3,
+      why: ['跑道不会跟着风转，所以大多数落地都带点侧风。风从左边来，飞机会被往右推。',
+        '进近时让机头<b>偏向来风那边</b>，飞机就能沿着中线直直地走。看起来像螃蟹，叫<b>偏流进近</b>。',
+        '可是轮子不能斜着落地，会把起落架往旁边掰。所以离地 150 英尺左右换一个姿势：<b>右脚舵把机头摆正，左压杆顶住风</b>。上风那边的轮子会先接地，这是对的。',
+        '拖动滑块看看：风越大，机头要偏得越多。'],
+      fig: 'crab',
+      init: S => { S.assist = { trim: true, rudder: 'hold' }; S.wind = { n: 0, e: 6.2, gust: 0 }; APP(S, -2900, 3, .46); const w = 6.2 * .95, V = Math.hypot(S.vn, S.ve - S.wind.e); S.q = root.Sim.fromEuler(0, S.pitch / 57.2958, -Math.asin(w / V)); S.vn = V * Math.cos(Math.asin(w / V)); S.ve = 0; root.Sim.derive(S, 0, true); },
+      steps: [
+        { say: '机头指着跑道左边，飞机却正对着跑道走。', tap: '看懂了' },
+        { say: S => onFinal(S), live: 1, tgt: { ias: [60, 72] }, ok: S => S.agl < 160, hold: .05, no: S => S.n < -450 && S.agl < 40 ? '太低了，会落在跑道外面。' : S.n > 500 ? '太高了，这种时候应该复飞。' : '' },
+        { say: '右脚舵把机头摆正，同时轻轻往左压杆。', tgt: { hdg: 0, bank: [-9, -1] }, ok: S => abs(ang(S.hdg, 0)) < 3.5, hold: .6, no: S => S.contacts > 0 ? '还斜着就接地了。离地 150 英尺左右就要开始摆正。' : S.n > 1100 ? '飘得太远了，这时应该复飞。' : '', tip: S => S.ve > 1.2 ? '在往右漂：再往左压一点杆。' : S.ve < -1.2 ? '左边压多了，松一点。' : '' },
+        { say: '收光油门，轻轻拉平，保持左边低一点。', tgt: { hdg: 0 }, ok: S => S.contacts > 0, hold: .05, no: S => S.contacts > 0 && !S.td?.paved ? '落在跑道外面了。五边上先对准中线，再管高低；对不准就复飞。' : S.n > 1250 ? '飘得太远了，这时应该复飞。' : '' },
+        { say: '刹车，守住中线，停稳。', ok: S => S.gs < 3 && S.ground, hold: .5, no: S => S.n > 1560 ? '冲出跑道尽头了。' : abs(S.e) > 24 && S.ground ? '被风吹出了跑道边。落地后脚舵还要继续管方向。' : '' }],
+      tick: (S, c) => { if (c.i == 1) c.m.cr = Math.max(c.m.cr || 0, abs(ang(S.hdg, 0))); if (c.i > 1 && !S.contacts) c.m.off = Math.max(c.m.off || 0, abs(S.e)); },
+      end: (S, c) => [`进近时机头最多偏了 <b>${c.m.cr | 0}</b> 度，接地时和前进方向只差 <b>${S.td.crab.toFixed(0)}</b> 度。${S.td.crab > 6 ? '还有点斜，摆正后别太早松脚舵。' : '轮子很正。'}`, ...tdLines(S)]
     }];
 
   const CR = {
@@ -257,7 +274,7 @@
   };
   class Run {
     constructor(S, les) { this.S = S; this.L = les; this.reset(); }
-    reset() { const S = this.S; delete S.ob; delete S.cloud; S.wind = { n: 0, e: 0, gust: 0 }; this.L.init(S); this.c = { i: 0, t: 0, m: {}, dt: 0 }; this.hold = 0; this.done = this.fail = null; this.btn = new Set(); this.picked = false; this.tapped = false; this.note = ''; }
+    reset() { const S = this.S; for (const k of ['ob', 'cloud', 'tr', 'o2', 'close', 'eject', 'dist', 'cl', 'soft', 'hoops', 'hi', 'hg', 'hv', 'hp']) delete S[k]; S.wind = { n: 0, e: 0, gust: 0 }; this.L.init(S); this.c = { i: 0, t: 0, m: {}, dt: 0 }; this.hold = 0; this.done = this.fail = null; this.btn = new Set(); this.picked = false; this.tapped = false; this.note = ''; }
     get st() { return this.L.steps?.[this.c.i]; }
     say() { const s = this.st; return s ? typeof s.say == 'function' ? s.say(this.S) : s.say : ''; }
     tip() { const s = this.st; if (!s?.tip || this.c.t < 6) return ''; return typeof s.tip == 'function' ? s.tip(this.S) : s.tip; }
@@ -266,13 +283,13 @@
     pick(i) { const p = this.st?.pick?.[i]; if (!p) return; if (p[1]) this.note = p[1]; else { this.picked = true; this.note = ''; } }
     tick(dt) {
       if (this.done || this.fail) return; const S = this.S, c = this.c, L = this.L;
-      step(S, dt); c.t += dt; c.dt = dt; L.tick?.(S, c);
-      if (S.crash) return void (this.fail = CR[S.crash](S));
+      if (S.ap?.on && (abs(S.ctl.x) > .25 || abs(S.ctl.y) > .25)) S.ap.on = false; step(S, dt); c.t += dt; c.dt = dt; L.tick?.(S, c); if (S.hoops) root.Easy.tick(S);
+      if (S.crash) return void (this.fail = (S.crash == 'hard' && S.type != 'c172' && S.td.fpm < 2500 ? `接地太重了，每分钟下沉 ${S.td.fpm} 英尺。离地 30 英尺左右要轻轻抬头，把下沉收住。` : CR[S.crash](S)));
       const s = this.st; if (!s) return;
       const bad = s.no?.(S, c) || L.no?.(S, c); if (bad) return void (this.fail = bad);
       const ok = s.tap ? this.tapped : s.btns ? this.btn.size >= s.btns.length : s.pick ? this.picked : s.ok(S, c);
       if (ok) this.hold += dt; else this.hold = s.keep ? Math.max(0, this.hold - dt * 2) : 0;
-      if (this.hold >= (s.hold ?? 0)) { c.i++; c.t = 0; this.hold = 0; this.tapped = this.picked = false; this.btn = new Set(); this.note = ''; if (!this.st) this.done = L.end(S, c); }
+      if ((ok || s.keep) && this.hold >= (s.hold ?? 0)) { c.i++; c.t = 0; this.st?.on?.(S, c); this.hold = 0; this.tapped = this.picked = false; this.btn = new Set(); this.note = ''; if (!this.st) this.done = L.end(S, c); }
     }
     get prog() { const s = this.st; return s?.hold > 1 ? clamp(this.hold / s.hold, 0, 1) : 0; }
   }
