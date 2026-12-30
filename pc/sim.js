@@ -3,6 +3,8 @@ const Sim=(()=>{
 /* ---------- 配件库（虚构型号，价格是示意价，单位元） ---------- */
 const CAT={
 cpu:[
+ {id:'a56',n:'上一代 6 核，不带核显',p:680,sock:'AM4',w:65,igpu:0,game:112,multi:68},
+ {id:'a5g',n:'上一代 6 核，带核显',p:780,sock:'AM4',w:65,igpu:1,game:95,multi:66},
  {id:'c6g',n:'6 核，带核显',p:1200,sock:'AM5',w:88,igpu:1,game:140,multi:100},
  {id:'c6f',n:'6 核，不带核显',p:1000,sock:'AM5',w:88,igpu:0,game:140,multi:100},
  {id:'c8x',n:'8 核，大缓存',p:2400,sock:'AM5',w:120,igpu:1,game:230,multi:145},
@@ -14,6 +16,7 @@ mb:[
  {id:'ia',n:'大板 ATX',p:1000,sock:'LGA1851',ddr:5,form:'ATX'},
  {id:'b4',n:'上一代小板 M-ATX',p:450,sock:'AM4',ddr:4,form:'M-ATX'}],
 ram:[
+ {id:'d16',n:'16 GB（8×2）DDR4',p:850,gb:16,k:2,ddr:4},
  {id:'r8',n:'16 GB（16×1）DDR5',p:1650,gb:16,k:1,ddr:5},
  {id:'r16',n:'16 GB（8×2）DDR5',p:1700,gb:16,k:2,ddr:5},
  {id:'r32',n:'32 GB（16×2）DDR5',p:3100,gb:32,k:2,ddr:5},
@@ -21,6 +24,7 @@ ram:[
  {id:'d32',n:'32 GB（16×2）DDR4',p:1350,gb:32,k:2,ddr:4}],
 gpu:[
  {id:'g0',n:'不装独立显卡',p:0,vram:0,w:0,len:0,perf:0},
+ {id:'gu',n:'二手上一代中端卡 12 GB',p:1700,vram:12,w:170,len:24,perf:76,used:1},
  {id:'g1',n:'入门卡 8 GB',p:1900,vram:8,w:150,len:24,perf:85},
  {id:'g2',n:'主流卡 16 GB',p:2900,vram:16,w:200,len:29,perf:135},
  {id:'g3',n:'高端卡 16 GB',p:5600,vram:16,w:300,len:32,perf:215,plug:1},
@@ -61,7 +65,7 @@ function check(c){const q=pick(c),{cpu,mb,ram,gpu,cool,ssd,psu,box}=q,L=[];
  if(psu&&cpu&&gpu){const w=load(q);if(w>psu.w*.9)L.push([2,`整机满载约 ${w} W，${psu.w} W 的电源带不动，玩游戏时会突然断电。`]);else if(w>psu.w*.83)L.push([1,`整机满载约 ${w} W，${psu.w} W 的电源太紧，最好留两成以上余量。`])}
  if(gpu?.plug&&psu&&!psu.plug)L.push([1,'这张显卡用新的 16 针供电口，电源没有原生线，只能用转接头。']);
  if(cool&&cpu&&cool.tdp<cpu.w)L.push([1,`CPU 满载约 ${cpu.w} W，散热器只压得住 ${cool.tdp} W，会很热、很吵，还会降速。`]);
- if(ssd?.hdd)L.push([1,'只有机械硬盘，系统装在上面，开机和打开程序都会很慢。']);
+ if(gpu?.used)L.push([1,'二手显卡没有保修，买的时候要当面跑一会儿游戏。']);if(ssd?.hdd)L.push([1,'只有机械硬盘，系统装在上面，开机和打开程序都会很慢。']);
  if(ram?.k==1)L.push([1,'只有一根内存，走单通道，游戏帧数会低一些。']);
  return L}
 const RES={'1080p':1,'2K':.68,'4K':.38};
@@ -69,7 +73,7 @@ const mix=(a,b)=>Math.pow(Math.pow(a,-5)+Math.pow(b,-5),-1/5);
 function fps(q,res='1080p',f={}){const c=q.cpu.game*(f.dual===0||(f.dual==null&&q.ram.k<2)?.82:1)*(f.expo===0?.92:1)*(f.hot?.7:1),g=(q.gpu.perf||16)*RES[res]*(f.lane?.86:1);return{c,g,v:mix(c,g)}}
 /* 客人的订单 */
 const ORD=[
-{n:'外婆的电脑',t:'看视频、视频通话、网上购物。要便宜、安静，不玩游戏。',b:4800,need:[['内存至少 16 GB',q=>q.ram.gb>=16],['系统装在固态硬盘上',q=>!q.ssd.hdd],['开机有画面',q=>q.cpu.igpu||q.gpu.len>0]],tip:'她用不到独立显卡。但没有独显的时候，画面从哪里来？看看 CPU 有没有核显。'},
+{n:'外婆的电脑',t:'看视频、视频通话、网上购物。要便宜、安静，不玩游戏。',b:4800,need:[['内存至少 16 GB',q=>q.ram.gb>=16],['系统装在固态硬盘上',q=>!q.ssd.hdd],['开机有画面',q=>q.cpu.igpu||q.gpu.len>0]],tip:'她用不到独立显卡。但没有独显的时候，画面从哪里来？看看 CPU 有没有核显。上一代平台配 DDR4 也完全够用，能省不少。'},
 {n:'宿舍里打网游',t:'小林有一台 1080p、144 赫兹的显示器，想流畅打网游。',b:8500,need:[['1080p 至少 115 帧',q=>fps(q).v>=115],['内存至少 16 GB',q=>q.ram.gb>=16],['固态至少 1 TB',q=>!q.ssd.hdd&&q.ssd.tb>=1]],tip:'看下面那两条杆：CPU 能出多少帧、显卡能出多少帧，短的那条说了算。钱要花在短的那条上。'},
 {n:'2K 大屏玩单机',t:'想在 2K 屏上开高画质玩大作。',b:14500,need:[['2K 至少 125 帧',q=>fps(q,'2K').v>=125],['内存至少 32 GB',q=>q.ram.gb>=32],['固态至少 1 TB',q=>!q.ssd.hdd&&q.ssd.tb>=1]],tip:'分辨率越高，显卡越累，CPU 的负担几乎不变。所以分辨率上去以后，预算要往显卡挪。'},
 {n:'剪视频的工作机',t:'剪 4K 视频，素材很多，导出要快。',b:15500,need:[['多核性能至少 200 分',q=>q.cpu.multi>=200],['内存至少 64 GB',q=>q.ram.gb>=64],['固态至少 2 TB',q=>!q.ssd.hdd&&q.ssd.tb>=2],['有独立显卡帮忙编码',q=>q.gpu.len>0]],tip:'导出吃核心数，时间线吃内存。显卡够用就行。核心多的 CPU 发热也大，散热器别省。'},
@@ -201,7 +205,7 @@ function post(s,q){const R=(o)=>({fans:1,led:'',screen:'none',ok:0,...o});
 /* 进系统后的体检 */
 function bench(s,q){const A=s.ram.A1||s.ram.A2,B=s.ram.B1||s.ram.B2,dual=A&&B?1:0,W=q.cpu.w;
  const aio=q.cool.aio;let t=48+W*(aio?.13:.2)+(aio&&!s.pump?52:0)+(aio&&!s.rad?14:0)+(aio&&s.rad==2?2:0)+(s.rt.eps&&s.eps?7:0)+(s.sfan&&s.rt.atx&&s.atx?1:0)+(q.cool.tdp<W?16:0)+(s.film?34:0)+(s.paste==0?26:s.paste==2?7:s.paste==3?2:0)+(s.uneven?6:0)+(s.sfan?0:6);const hot=t>=95;t=Math.min(97,Math.round(t));
- const slow=s.ram.A1||s.ram.B1?1:0,mt=q.ram.ddr==5?(s.expo?(slow&&!(s.ram.A2&&s.ram.B2)?5200:6000):4800):3200,igpuRun=s.hdmi=='mb';
+ const slow=s.ram.A1||s.ram.B1?1:0,mt=q.ram.ddr==5?(s.expo?(slow&&!(s.ram.A2&&s.ram.B2)?5200:6000):4800):s.expo?3200:2133,igpuRun=s.hdmi=='mb';
  const q2=igpuRun?{...q,gpu:{...q.gpu,perf:0}}:q,f=fps(q2,'1080p',{dual,expo:s.expo,hot,lane:s.gpu=='pcie2'}),L=[];
  if(s.film)L.push(['散热器底座的保护膜没撕','热传不出去，CPU 一忙就到九十多度，只好自己降速。']);
  else if(s.paste==0)L.push(['没有涂硅脂','底座和 CPU 之间有看不见的缝，空气几乎不导热。']);
@@ -211,7 +215,7 @@ function bench(s,q){const A=s.ram.A1||s.ram.A2,B=s.ram.B1||s.ram.B2,dual=A&&B?1:
  if(s.os==2&&!s.dg)L.push(['显卡驱动没有装','系统只用基本的显示驱动，游戏跑不起来。']);if(s.os==2&&!s.dm)L.push(['主板驱动没有装','无线网卡、声卡可能用不了，芯片组也跑不出最好的状态。']);if(s.usbk&&s.os==2)L.push(['安装 U 盘还插着','下次开机可能又跑进安装程序，拔掉收好。']);
  if(s.uneven)L.push(['散热器压歪了','一边先拧死，另一边没贴紧。松开后交替拧。']);
  if(q.ram.k>1&&!dual)L.push(['两根内存走了单通道','都插在同一个通道上了。换到第 2 和第 4 条槽。']);else if(slow&&dual)L.push(['内存没插在推荐的槽里','两根内存应该插第 2 和第 4 条（A2、B2），信号更好，频率才跑得上去。']);
- if(!s.expo)L.push(['内存没跑到标称速度','买的是 6000，现在只有 4800。进 BIOS 打开 EXPO 或 XMP。']);
+ if(!s.expo)L.push(['内存没跑到标称速度',`买的是 ${q.ram.ddr==5?6000:3200}，现在只有 ${mt}。进 BIOS 打开 EXPO 或 XMP。`]);
  if(s.gpu=='pcie2')L.push(['显卡插在了第二条槽','那条槽只有 4 条通道，第一条有 16 条。']);
  if(igpuRun&&s.gpu)L.push(['显示器插在主板上','画面走的是核显，独立显卡在旁边闲着。']);
  if(!s.sfan)L.push(['机箱风扇没有转','热空气排不出去，里面会闷。']);
