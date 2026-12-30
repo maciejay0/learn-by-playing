@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>边玩边学装电脑</title>
-<meta name="claude:search" content="A Chinese-language PC building simulator for beginners. Pick up parts and fit them into a 3D motherboard and case: CPU, memory, SSD, cooler, power supply, cables and graphics card, then press power and see what the mistakes do. Nine guided lessons, six customer orders with compatibility checks, a free build and eleven broken computers to repair. Blue workbench look. 装机模拟器, 电脑组装, PC builder game.">
+<meta name="claude:search" content="A Chinese-language PC building simulator for beginners. Pick up parts and fit them into a 3D motherboard and case: CPU, memory, SSD, cooler, power supply, cables and graphics card, then press power and see what the mistakes do. Twelve guided lessons cover assembly, cable routing, installing Windows and a water cooler, plus six customer orders with compatibility checks, a free build and sixteen broken computers to repair. Blue workbench look. 装机模拟器, 电脑组装, PC builder game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&display=swap">
 <style>
@@ -34,6 +34,7 @@ header{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;align-items
 <style>
 .steps{display:flex;gap:4px}.steps i{flex:1;height:7px;border-radius:4px;background:var(--line)}.steps i.d{background:var(--good)}.steps i.n{background:var(--gold)}.why{border-top:1px solid var(--line);padding-top:12px}.hint{background:var(--gold);color:#151923;border-radius:10px;padding:10px 12px}.win{background:var(--blue);color:#fff;border-radius:12px;padding:16px;display:grid;gap:12px}.win button{background:#fff;color:#2450c4;border-color:#fff}.win button.o{background:none;color:#fff}
 .mon{background:#0b0d12;color:#e9edf5;border-radius:12px;border:7px solid #2a2f3a;padding:14px;min-height:150px;display:grid;gap:10px;align-content:center;font-size:15px}.mon.c{text-align:center}.mon.desk{background:#1b3f9e}.mon button{background:#ffffff1f;color:#fff;border-color:#ffffff66}.mon button[aria-pressed=true]{background:#fff;color:#151923}.mon dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}.mon dd{margin:0;font-weight:700;text-align:right}
+.pg{height:10px;border-radius:5px;background:#ffffff33;overflow:hidden}.pg i{display:block;height:100%;background:#fff;animation:pg 3s linear both}@keyframes pg{from{width:0}to{width:100%}}.mon .list button{color:#fff}
 .led{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}.led span{display:flex;gap:6px;align-items:center}.led i{width:12px;height:12px;border-radius:50%;background:var(--line)}.led i.on{background:#ff3b2a;box-shadow:0 0 0 3px #ff3b2a44}
 .list{display:grid;gap:6px}.list button{display:flex;justify-content:space-between;gap:10px;text-align:left}.list button[aria-pressed=true]{border-color:var(--btn);font-weight:700}
 .rep{display:grid;gap:10px;list-style:none;padding:0}.rep b{display:block}
@@ -47,13 +48,16 @@ header{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;align-items
 </style>
 <main id="v-cfg" class="page" hidden></main>
 <main id="v-tips" class="page" hidden><div class="tips">
-<section><h2>装机顺序</h2><ol><li>桌上：CPU、内存、固态、散热器</li><li>主板进机箱，拧螺丝</li><li>电源进机箱，风扇朝下</li><li>接线：24 针、CPU 供电、开机键、USB、风扇</li><li>显卡，再插显卡供电线</li><li>显示器线插显卡，接电，开机</li><li>BIOS 里看温度，打开 EXPO 或 XMP</li><li>装系统、装驱动、改刷新率</li></ol></section>
+<section><h2>装机顺序</h2><ol><li>桌上：CPU、内存、固态、散热器</li><li>主板进机箱，拧螺丝</li><li>电源进机箱，风扇朝下</li><li>接线：24 针、CPU 供电、开机键、USB、风扇</li><li>显卡，再插显卡供电线</li><li>显示器线插显卡，接电，开机</li><li>BIOS 里看温度，打开 EXPO 或 XMP</li><li>理线，盖上侧板</li><li>装系统、装驱动、改刷新率</li></ol></section>
 <section><h2>点不亮时，按这个顺序查</h2><table><tr><th>看到什么</th><th>先查什么</th></tr><tr><td>按了完全没反应</td><td>插座、电源背后的开关、24 针、开机键小插头</td></tr><tr><td>CPU 灯不灭</td><td>左上角的 CPU 供电线，再查 CPU 有没有装好</td></tr><tr><td>DRAM 灯不灭</td><td>内存重新按紧；只留一根再试</td></tr><tr><td>VGA 灯不灭</td><td>显卡插到底没有，供电线插紧没有</td></tr><tr><td>BOOT 灯不灭</td><td>固态的螺丝、有没有装系统、启动顺序</td></tr><tr><td>灯全灭，屏幕没信号</td><td>显示器线插在哪里，显示器选了哪个输入</td></tr></table><p class="mut">灯停在哪里，只说明卡在哪一步，不一定就是那个零件坏了。各家主板的灯位置和颜色不同，以说明书为准。</p></section>
 <section><h2>几种像但不能混的插头</h2><table><tr><th>插头</th><th>插到哪里</th></tr><tr><td>24 针</td><td>主板右边，最长的那条</td></tr><tr><td>4+4 针，写着 CPU</td><td>主板左上角</td></tr><tr><td>6+2 针，写着 PCIe 或 VGA</td><td>显卡</td></tr><tr><td>16 针小插头</td><td>较新的显卡，一定要插到底</td></tr></table><p>模组电源的线，也不要和别家电源混用。电源那一头的针脚没有统一标准，混用可能直接烧掉硬盘和主板。</p></section>
 <section><h2>开机键插哪里</h2><div id="fpfig" style="max-width:300px"></div><p>大多数主板的面板针脚是这样排的，还是要以自己主板的说明书为准。按键不分正负，指示灯要分。</p></section>
 <section><h2>动手前的安全</h2><ul><li>拆装之前关机、把电源开关拨到 O、拔掉电源线，再按几下开机键放掉余电。</li><li>摸一下没刷漆的金属机箱，放掉身上的静电。</li><li>零件拿边缘，不碰金色触点。</li><li>电源盒子不要拆开，断电以后里面的电容仍然可能有危险的高压。</li></ul></section>
 <section><h2>2026 年底要知道的事</h2><ul><li>内存很贵。32 GB 的 DDR5 套装在美国大约 430 到 600 美元，一年多以前只要 100 美元左右。先看手上有没有能接着用的。</li><li>AMD 说 AM5 插槽会支持到 2029 年。英特尔下一代要换 LGA1954，和现在的 LGA1851 不通用。</li></ul><p class="mut">2026 年 12 月 30 日查的，会过时。参考 <a href="https://capitalandcompute.net/memory-prices/ddr5/">DDR5 价格追踪</a>、<a href="https://computingforgeeks.com/nova-lake-vs-zen-6/">插槽情况</a>。</p></section>
-<section><h2>这个模拟器简化了什么</h2><p>零件型号是编的，价格、帧数、温度都是示意，只为了看清谁影响谁，不能当报价和跑分用。画面里始终是同一块大主板和一款风冷。没有做水冷、灯效和理线，装系统那一步也跳过了。</p></section>
+<section><h2>装系统</h2><ol><li>用微软官网的工具做安装盘，U 盘至少 8 GB，会清空</li><li>插到主板背面的 USB 口，从 U 盘启动</li><li>看容量和名字选对硬盘，有旧硬盘先拔掉</li><li>第一次重启时拔掉 U 盘</li><li>联网设置：先插网线，或者用手机 USB 共享网络</li><li>到厂商官网装显卡驱动和主板驱动</li></ol><p class="mut">参考 <a href="https://support.microsoft.com/en-us/help/15088">微软：创建安装介质</a>、<a href="https://www.intel.com/content/www/us/en/support/articles/000092599/processors.html">英特尔：设置时要求联网</a>。</p></section>
+<section><h2>水冷要不要上</h2><p>普通电脑用风冷就够。CPU 发热大、机箱放不下高塔，或者就是喜欢，再考虑水冷。</p><ul><li>冷排最好放顶部，风扇往外排；放前面也行。不要放底部。</li><li>冷排的最高点要高过水泵，气泡才不会聚在泵里。</li><li>水泵插 AIO_PUMP。没有这一组就插 CPU_FAN，到 BIOS 里设成全速。</li><li>买之前查机箱能装多大的冷排。</li></ul><p class="mut">参考 <a href="https://nzxt.com/blogs/news/how-to-install-aio-liquid-cooler">NZXT 安装说明</a>、<a href="https://www.noctua.at/en/support/faqs/how-and-where-should-i-mount-the-radiator-of-my-nl-lc1-aio-cooler-in-my-pc-case">猫头鹰的冷排位置说明</a>。各家的线不一样，以说明书为准。</p></section>
+<section><h2>理线的三条底线</h2><ul><li>没有线碰到任何风扇的扇叶。</li><li>没有一大把线挡在显卡和前面风扇之间。</li><li>侧板不用硬压就能关上。</li></ul><p>每根线从离插座最近的孔穿出来。CPU 供电线走左上角，要在装显卡和冷排之前先穿好。扎带留点余量，以后还要拆。</p></section>
+<section><h2>这个模拟器简化了什么</h2><p>零件型号是编的，价格、帧数、温度都是示意，只为了看清谁影响谁，不能当报价和跑分用。画面里始终是同一块大主板，机箱只有一种样子。水冷只做了 240 冷排一款，没有做分体水冷和灯效。安装程序只保留了容易出错的几步，激活和登录账号没有做。</p></section>
 </div></main>
 </div>
 <script src="lib/three.min.js"></script><script src="sim.js"></script><script src="lessons.js"></script><script src="scene.js"></script><script src="app.js"></script>
