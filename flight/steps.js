@@ -213,6 +213,7 @@
     tn: ['已经转了', (S, c) => c.m.tn || 0, r, '°'], turned: ['已经转了', (S, c) => abs(ang(S.hdg, c.m.hd ?? S.hdg)), r, '°'], near: ['两机相距', S => S.tr ? S.tr.n - S.n : 0, v => (v / 1852).toFixed(1), ' 海里']
   };
   const FN = f => (S, c) => f(S, c), B = {
+    trok: ['前面的飞机离开跑道', S => !S.tr || !!S.tr.off], iced: ['冰越来越厚', S => S.ice > .5], thaw: ['冰化掉大半', S => (S.ice || 0) < .3], jump: ['空速突然变快', S => S.head > 4.5], thru: ['飞出下沉气流', S => S.ws && S.n > S.ws.n + S.ws.r * 1.1],
     air: ['轮子离地', S => S.airT > 1.2], touch: ['轮子接地', S => S.contacts > 0], stop: ['落地停稳', S => S.ground && S.gs < 4], horn: ['喇叭响起', S => S.horn], stall: ['机头自己掉下去', S => S.stall > .5], nostall: ['喇叭停止', S => !S.horn && S.stall < .15], free: ['松开手', S => abs(S.ctl.x) < .06 && abs(S.ctl.y) < .06], freey: ['松开驾驶杆', S => abs(S.ctl.y) < .06],
     ab: ['加力点燃', S => S.ab > .6], eye: ['视野恢复', S => S.gl < .05], rolled: ['转满一圈', (S, c) => c.m.roll > 330], inv: ['翻过顶，倒着飞', S => abs(S.bank) > 120 && S.pitch < 12], papi: ['PAPI 两白两红', S => abs(root.Sim.papi(S) - 2) < 1], cloud: ['进到云里', S => S.n > S.cloud + 260], out: ['飞出云层', S => S.n < S.cloud - 60], over: ['飞过跑道中段', S => S.n > 900], passed: ['两机错开', S => S.tr && S.tr.n < S.n - 200], fake: ['空速不正常地上涨', S => S.ias > S.trueIas + 18], wait: ['看几秒', () => true], btns: ['按钮全部点完', (S, c, R) => R && R.btn.size >= (R.st?.btns?.length || 9)]
   };

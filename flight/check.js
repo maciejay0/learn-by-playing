@@ -46,7 +46,7 @@
   function draw(last) { const p = C.filter(c => c.id != last); let x = Math.random() * p.reduce((a, c) => a + c.w, 0); for (const c of p) if ((x -= c.w) <= 0) return c.id; return p[0].id; }
   class Check {
     constructor(S, id) {
-      this.S = S; this.C = C.find(c => c.id == id); this.T = T[this.C.k]; for (const k of ['ob', 'cloud', 'tr', 'o2', 'close', 'eject', 'dist', 'cl', 'soft', 'hoops', 'hi', 'hg', 'hv', 'hp']) delete S[k]; S.wind = { n: 0, e: 0, gust: 0 }; S.assist = { trim: true, rudder: true }; this.T.init(S);
+      this.S = S; this.C = C.find(c => c.id == id); this.T = T[this.C.k]; for (const k of ['ob', 'cloud', 'tr', 'o2', 'close', 'eject', 'dist', 'cl', 'soft', 'hoops', 'hi', 'hg', 'hv', 'hp', 'ws', 'wx', 'ice', 'oat', 'mist', 'cb', 'head', 'shaft']) delete S[k]; S.wind = { n: 0, e: 0, gust: 0 }; S.assist = { trim: true, rudder: true }; this.T.init(S);
       this.c = { i: 0, t: 0, m: {}, dt: 0 }; this.m = {}; this.t0 = null; this.done = this.fail = null; this.btn = new Set(); this.note = ''; this.C.pre?.(S, this.m);
     }
     get st() { return undefined; } get prog() { return 0; }

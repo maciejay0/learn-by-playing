@@ -274,7 +274,7 @@
   };
   class Run {
     constructor(S, les) { this.S = S; this.L = les; this.reset(); }
-    reset() { const S = this.S; for (const k of ['ob', 'cloud', 'tr', 'o2', 'close', 'eject', 'dist', 'cl', 'soft', 'hoops', 'hi', 'hg', 'hv', 'hp']) delete S[k]; S.wind = { n: 0, e: 0, gust: 0 }; this.L.init(S); this.c = { i: 0, t: 0, m: {}, dt: 0 }; this.hold = 0; this.done = this.fail = null; this.btn = new Set(); this.picked = false; this.tapped = false; this.note = ''; }
+    reset() { const S = this.S; for (const k of ['ob', 'cloud', 'tr', 'o2', 'close', 'eject', 'dist', 'cl', 'soft', 'hoops', 'hi', 'hg', 'hv', 'hp', 'ws', 'wx', 'ice', 'oat', 'mist', 'cb', 'head', 'shaft']) delete S[k]; S.wind = { n: 0, e: 0, gust: 0 }; this.L.init(S); this.c = { i: 0, t: 0, m: {}, dt: 0 }; this.hold = 0; this.done = this.fail = null; this.btn = new Set(); this.picked = false; this.tapped = false; this.note = ''; }
     get st() { return this.L.steps?.[this.c.i]; }
     say() { const s = this.st; return s ? typeof s.say == 'function' ? s.say(this.S) : s.say : ''; }
     tip() { const s = this.st; if (!s?.tip || this.c.t < 6) return ''; return typeof s.tip == 'function' ? s.tip(this.S) : s.tip; }

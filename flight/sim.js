@@ -45,8 +45,9 @@
       2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x),
       2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)];
   }
-  function clAt(a, f) {
-    const lin = .31 + 5.143 * a + flapCL(f), as = .275 - .03 * f, s = 1 / (1 + Math.exp(-(a - as) * 70));
+  // ice 是结冰程度 0 到 1：升力变小，失速迎角提前
+  function clAt(a, f, ice = 0) {
+    const lin = (.31 + 5.143 * a + flapCL(f)) * (1 - .1 * ice), as = .275 - .03 * f - .075 * ice, s = 1 / (1 + Math.exp(-(a - as) * 70));
     const post = (.62 + .35 * f) + .9 * Math.max(0, a), neg = 1 / (1 + Math.exp((a + .3) * 40));
     return [lerp(lerp(lin, post, s), -.8, neg), s, as];
   }
@@ -71,12 +72,17 @@
     derive(S, 0, true); return S;
   }
 
+  // 下击暴流：中心 (n, e)、半径 r，四散的水平风在边上最大（a 米每秒），外缘很陡，所以空速会突然跳一下；中间下沉 b 米每秒。返回向北、向东、向下的风
+  const N0 = [0, 0, 0];
+  function burst(S) { const q = S.ws, x = S.n - q.n, y = S.e - q.e, d2 = (x * x + y * y) / (q.r * q.r), o = q.a / q.r * clamp((1.25 - Math.sqrt(d2)) * 4, 0, 1) * clamp(1.4 - S.agl / 1500, 0, 1); S.head = -x * o; return [x * o, y * o, q.b * Math.exp(-d2) * clamp(S.agl / 200, 0, 1)]; }
+  // 天气：越高越冷，云里又在零度以下就结冰，暖了再化掉
+  function weather(S, dt) { const w = S.wx; S.oat = w.t0 - 1.98 * S.alt / 1000; const k = clamp((S.alt - w.base) / 300 + .5, 0, 1); S.mist = k * .9; if (k > .5 && S.oat < 0) S.ice = Math.min(1, S.ice + dt * w.k / 50); else if (S.oat > 0) S.ice = Math.max(0, S.ice - dt / 45); }
   function sub(S, dt) {
     const c = S.ctl, R = mat(S.q), rho = 1.225 * Math.exp(-S.h / 9500);
     // 突风
     const g = S.wind.gust; if (g) { S.gx += (-S.gx * .8 + (Math.random() - .5) * 26 * g) * dt; S.gy += (-S.gy * .8 + (Math.random() - .5) * 26 * g) * dt; }
-    const hf = clamp(.55 + S.agl / 1200, .55, 1.3), wn = S.wind.n * hf + S.gx, we = S.wind.e * hf + S.gy;
-    const an = S.vn - wn, ae = S.ve - we, ad = S.vd + S.gx * .5;
+    const hf = clamp(.55 + S.agl / 1200, .55, 1.3), wb = S.ws ? burst(S) : N0, wn = S.wind.n * hf + S.gx + wb[0], we = S.wind.e * hf + S.gy + wb[1], ice = S.ice || 0, Mi = M * (1 + .12 * ice);
+    const an = S.vn - wn, ae = S.ve - we, ad = S.vd + S.gx * .5 - wb[2];
     const u = R[0] * an + R[3] * ae + R[6] * ad, v = R[1] * an + R[4] * ae + R[7] * ad, w = R[2] * an + R[5] * ae + R[8] * ad;
     const V = Math.hypot(u, v, w), Vs = Math.max(V, 8), al = V > 3 ? Math.atan2(w, Math.max(u, .5)) : 0, be = V > 3 ? Math.asin(clamp(v / V, -1, 1)) : 0;
     const Q = .5 * rho * V * V * SW, f = S.flap;
@@ -102,7 +108,7 @@
     if (S.soft && air) ele -= S.soft * Math.atan2(-S.vd, Math.max(20, V)); // 配平课：压住长周期的上下起伏，好看清配平的效果
     ele = clamp(ele, -1, 1); ail = clamp(ail, -1, 1);
     const eng = S.fail.engine ? 0 : c.thr; S.pw += (eng - S.pw) * Math.min(1, dt / .7);
-    const tm = Math.max(0, 2700 - 1439 * Math.pow(Math.max(0, u) / 62, 1.5)) * rho / 1.225, T = tm * S.pw;
+    const tm = Math.max(0, 2700 - 1439 * Math.pow(Math.max(0, u) / 62, 1.5)) * rho / 1.225 * (1 - .1 * ice), T = tm * S.pw;
     const nEng = -190 * S.pw * clamp(1.3 - V / 70, .4, 1.2);
     if (S.assist.rudder) {
       // 侧风着陆用：踩着脚舵时机头跟着走，松开就守住当前的侧滑；升高以后慢慢回到不侧滑
@@ -118,10 +124,10 @@
     rud = clamp(rud, -1, 1);
     S.sf = [ail, ele, rud];
     // 气动力
-    const [CL0, s, as] = clAt(al, f), qh = S.qq * C / (2 * Vs), ph_ = S.p * B / (2 * Vs), rh = S.r * B / (2 * Vs);
+    const [CL0, s, as] = clAt(al, f, ice), qh = S.qq * C / (2 * Vs), ph_ = S.p * B / (2 * Vs), rh = S.r * B / (2 * Vs);
     const CL = CL0 + 3.9 * qh + .1 * ele * .4, hb = Math.max(.1, (S.agl / FT + 1.5) / B), ge = (16 * hb) ** 2 / (1 + (16 * hb) ** 2);
     const wm = S.pw < .12 ? .012 * (1 - S.pw / .12) : 0;
-    const CD = .031 + .058 * CL * CL * ge + flapCD(f) + s * .22 + .35 * be * be + wm;
+    const CD = .031 + .058 * CL * CL * ge + flapCD(f) + s * .22 + .35 * be * be + wm + .034 * ice;
     const CY = -.45 * be - .04 * rud;
     const ca = Math.cos(al), sa = Math.sin(al), L = Q * CL, Dg = Q * CD;
     let X = L * sa - Dg * ca + T, Y = Q * CY, Z = -L * ca - Dg * sa;
@@ -161,14 +167,14 @@
     if (S.h < gh + .5) { S.crash = S.crash || (gh > 5 ? 'hill' : 'nose'); }
     if (cnt && gh > 5) S.crash = S.crash || 'hill';
     // 积分
-    const axn = (R[0] * X + R[1] * Y + R[2] * Z + Fn) / M, aye = (R[3] * X + R[4] * Y + R[5] * Z + Fe) / M, azd = (R[6] * X + R[7] * Y + R[8] * Z + Fd) / M + G;
+    const axn = (R[0] * X + R[1] * Y + R[2] * Z + Fn) / Mi, aye = (R[3] * X + R[4] * Y + R[5] * Z + Fe) / Mi, azd = (R[6] * X + R[7] * Y + R[8] * Z + Fd) / Mi + G;
     S.vn += axn * dt; S.ve += aye * dt; S.vd += azd * dt; S.n += S.vn * dt; S.e += S.ve * dt; S.h -= S.vd * dt;
     const P = S.p, Qq = S.qq, Rr = S.r;
     S.p += (l + (IY - IZ) * Qq * Rr) / IX * dt; S.qq += (m + (IZ - IX) * P * Rr) / IY * dt; S.r += (nn + (IX - IY) * P * Qq) / IZ * dt;
     const [a, b, d, e] = S.q, h = dt / 2; let q2 = [a + h * (-b * S.p - d * S.qq - e * S.r), b + h * (a * S.p + d * S.r - e * S.qq), d + h * (a * S.qq - b * S.r + e * S.p), e + h * (a * S.r + b * S.qq - d * S.p)];
     const k = 1 / Math.hypot(...q2); S.q = q2.map(z => z * k);
-    S._V = V; S._rho = rho; S.alpha = al * D; S.beta = be * D; S.stall = s; S.horn = al > as - .062 && V > 14 && S.airT > .3;
-    S.ball += ((Y + (nEng * 0)) / M / G * 1 - S.ball) * Math.min(1, dt * 5); S.nz = -Z / M / G;
+    S._V = V; S._rho = rho; S.alpha = al * D; S.beta = be * D; S.stall = s; S.horn = al > as + .055 * ice - .062 && V > 14 && S.airT > .3;
+    S.ball += ((Y + (nEng * 0)) / M / G * 1 - S.ball) * Math.min(1, dt * 5); S.nz = -Z / Mi / G;
     S.flap += clamp(FL[c.flap] - S.flap, -dt / 6, dt / 6);
   }
   function derive(S, dt, init) {
@@ -186,7 +192,7 @@
   }
   function step(S, dt) {
     if (S.crash) return; const k = Math.max(1, Math.ceil(dt * 200)), d = dt / k;
-    for (let i = 0; i < k && !S.crash; i++) S.type == 'c172' ? sub(S, d) : root.Jets.sub(S, d); S.t += dt; derive(S, dt);
+    for (let i = 0; i < k && !S.crash; i++) S.type == 'c172' ? sub(S, d) : root.Jets.sub(S, d); if (S.wx) weather(S, dt); S.t += dt; derive(S, dt);
   }
   // 从 PAPI 灯位置看，飞机在几度的下滑线上
   const slope = S => Math.atan2((S.h - 1.3), RWY.papi - S.n) * D;

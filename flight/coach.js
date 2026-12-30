@@ -27,6 +27,11 @@ function flare(S, P) { near0(S, 0); P.gl(sink(S), clamp(line(S), -4, 4)); }
 // 热身课：朝下一个光圈飞
 const ring = (S, P, i) => { const h = S.hoops?.[Math.min(S.hi, S.hoops.length - 1)]; if (!i || !h) return P.alt(S.alt); const d = Math.max(170, h.n - S.n), g = Math.atan2(h.h - S.h, d) * 57.3, b = Math.atan2(h.e - S.e, Math.max(260, h.n - S.n)) * 57.3; near0(S, clamp(.64 + g * .06 + (90 - S.ias) * .02, .1, 1)); P.gl(clamp(g * 1.25, -6, 6.5), P.hdg(b, 24)); };
 const F = {
+  atc(S, i, P, r) { if (i < 5) { P.set(0, 0); near0(S, 0); return; } if (i == 5) return F.to(S, i, P); if (i < 8) return P.spd(74, P.hdg(0)); const h = i == 13 ? 0 : 270; if (i == 8 && S.alt < 1420) P.spd(76, P.hdg(h)); else { if (S.alt > 1420) near0(S, .62); S.alt > 1400 || i > 9 ? P.alt(1500, P.hdg(h)) : P.spd(76, P.hdg(h)); } },
+  atc2(S, i, P, r) { if (i < 4) { near0(S, .6); P.alt(1020, P.hdg(180)); return; } if (i == 4) { S.ctl.flap = 1; if (S.n > -1300) { near0(S, .54); P.alt(1020, P.hdg(180)); } else { near0(S, .38); P.spd(76, P.hdg(180)); } return; } if (i < 9) return F.circuit(S, Math.min(i + 1, 8), P, r); if (i == 9) { if (r.c.t > .6) near0(S, 1); app(S, P, r); near0(S, 1); return; } if (i < 12) return F.ga(S, i - 8, P, r); P.spd(74, line(S)); },
+  ice(S, i, P, r) { if (i < 5) { S.ias < 78 ? P.spd(80) : P.alt(4000); return; } if (i == 5) { near0(S, .45); S.ias > 108 ? P.spd(104) : P.gl(-6); return; } if (i < 8) { near0(S, .7); S.ias < 74 ? P.spd(78) : P.alt(2020); return; } if (i == 8) { gsThr(S); P.spd(74, P.hdg(clamp(-S.e * .15 - S.ve * .4, -25, 25), 18)); } if (i == 9) flare(S, P); if (i == 10) { P.set(0, 0); near0(S, 0); S.ctl.brake = 1; rudLine(S); } },
+  storm(S, i, P) { if (i < 3) return P.alt(2500, P.hdg(0)); if (i == 3) return P.alt(2500, P.hdg(270)); near0(S, i > 5 ? .62 : .52); if (i == 5 || i == 4) { P.pitch(2.5, clamp(P.hdg(270, 6), -6, 6)); return; } P.alt(2500, P.hdg(i == 7 ? 180 : 270)); },
+  shear(S, i, P, r) { if (i < 2) { gsThr(S); P.spd(66, P.hdg(clamp(-S.e * .15 - S.ve * .4, -25, 25), 18)); return; } if (i == 2) return P.pitch(S.pitch, 0); near0(S, 1); if (i == 3) return P.pitch(6); if (i == 4) return P.pitch(S.horn || S.ias < 57 ? 4 : 8.5, line(S)); if (i == 5) return F.ga(S, 3, P, r); P.spd(74, line(S)); },
   w1: (S, i, P) => ring(S, P, i), w2: (S, i, P) => ring(S, P, i), w3: (S, i, P) => ring(S, P, i),
   w4(S, i, P) { if (i < 2) app(S, P); if (i == 2) flare(S, P); if (i == 3) { P.set(0, 0); near0(S, 0); S.ctl.brake = 1; rudLine(S); } },
   feel(S, i, P) { [() => 0, () => P.pitch(9), () => P.set(0, 0), () => P.pitch(-4), () => P.alt(S.alt), () => P.pitch(S.pitch, -20), () => P.pitch(S.pitch, 0), () => P.pitch(S.pitch, 20), () => P.pitch(S.pitch, 0), () => { near0(S, 0); P.set(0, 0); }, () => { near0(S, 1); P.set(0, 0); }][i]?.(); },
@@ -100,7 +105,7 @@ const F = {
     return { pilot, F };
   })();
   // S 可以是真飞机（示范），也可以是影子（只算建议）
-  function make(id, ty, S) { const m = ty == 'c172' ? small : big, P = m.pilot(S); return (i, r) => { m.F[id](S, i, P, r); if (r.st?.tap && r.c.t > 3) r.tap(); }; }
+  function make(id, ty, S) { const m = ty == 'c172' ? small : big, P = m.pilot(S); return (i, r) => { m.F[id](S, i, P, r); if (r.st?.tap && r.c.t > 3) r.tap(); if (r.st?.pick && r.c.t > 2.5) r.pick(r.st.pick.findIndex(p => !p[1])); if (r.st?.btns && r.c.t > 1.5 + r.btn.size) r.press(r.btn.size); }; }
   // 配平该点哪边：拖着杆就顺着杆的方向，松手了就看升降
   // 自动驾驶面板该点什么：返回 [哪一项, +1 或 -1]
   function apNext(S, s) { const w = k => s.need.find(q => q.k == k), p = S.ap; if (!p) return null; const a = w('ap'); if (a && !a.met(S)) return !p.on && w('bank') && abs(S.bank) > 12 ? null : ['on', a.eq ? 1 : -1]; for (const [k, f, v] of [['aph', 'hdg', p.hdg], ['apl', 'alt', p.alt], ['aps', 'spd', S.athr > 0 ? S.athr : p.spd]]) { const q = w(k); if (q && v !== q.eq) return [f, f == 'hdg' ? (ang(q.eq, v) > 0 ? 1 : -1) : Math.sign(q.eq - v)]; } return null; }

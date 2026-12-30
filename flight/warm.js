@@ -27,5 +27,5 @@
     w3: [['看看前面', '', '先不用动手。', G + '这次高低左右都会变。', ''], ['追着光圈飞', 'SdSuSlSr', '光圈在哪边，就往哪边动。<b>动一点，松手，看一秒</b>。', '橙色光圈。不知道往哪动时，看驾驶杆上的虚线圈。', 'hoops']],
     w4: [['看看跑道', '', '先不用动手。', '看光圈正中间，最远处那一小条就是跑道，飞近了会变大。光圈排成一条往下的斜线，终点是跑道头。', ''], ['跟着光圈往下走', 'SdSuSlSr', '让飞机<b>钻进橙色光圈</b>。偏低就往下拖一点，偏高就往上推一点，歪了就左右修一点。', '橙色光圈和跑道连成一条线，就对了。', '~hoops;agl<55'], ['轻轻抬平，落下去', 'Sd', '驾驶杆<b>往下拖一点点</b>，机头抬平就行，等轮子自己碰地。', '看跑道最远的那一头，不要看脚下。', '~touch'], ['刹车停下', 'B', '按住<b>“按住刹车”</b>，直到停稳。', '速度降到 0。', 'gs<3']]
   });
-  W.forEach(l => { l.ty = 'c172'; l.g = '热身'; l.warm = 1; }); list.unshift(...W); root.Lessons.XT = X; root.Lessons.rings = rings;
+  W.forEach(l => { l.ty = 'c172'; l.g = '热身'; l.warm = 1; }); list.unshift(...W); root.Lessons.XT = Object.assign(root.Lessons.XT || {}, X); root.Lessons.rings = rings;
 })(typeof window === 'undefined' ? globalThis : window);
