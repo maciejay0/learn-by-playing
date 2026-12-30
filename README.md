@@ -9,6 +9,7 @@
 | [`flight/`](flight/) | 边飞边学开飞机：3D 飞行模拟、座舱按键、安全课 |
 | [`shop/`](shop/) | 边玩边学开小店：定价、备货、现金流，加 30 天自由经营 |
 | [`stock/`](stock/) | 边玩边学炒股：虚构公司的下单练习和模拟盘 |
+| [`pc/`](pc/) | 边玩边学装电脑：三维装机、配单、修故障机 |
 
 `index.html` 是首页，点进去选课。
 
@@ -29,4 +30,4 @@ python3 -m http.server
 ## 第三方素材
 
 - 乐器录音：[tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments)，CC BY 3.0，做过修改，见 [`music/README.md`](music/README.md)
-- 三维引擎：[three.js](https://threejs.org) r149，MIT，文件在 `flight/lib/three.min.js`
+- 三维引擎：[three.js](https://threejs.org) r149，MIT，文件在 `flight/lib/three.min.js` 和 `pc/lib/three.min.js`

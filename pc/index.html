@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>边玩边学装电脑</title>
+<meta name="claude:search" content="A Chinese-language PC building simulator for beginners. Pick up parts and fit them into a 3D motherboard and case: CPU, memory, SSD, cooler, power supply, cables and graphics card, then press power and see what the mistakes do. Nine guided lessons, six customer orders with compatibility checks, a free build and eleven broken computers to repair. Blue workbench look. 装机模拟器, 电脑组装, PC builder game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+QingKe+HuangYou&display=swap">
+<style>
+:root{color-scheme:light dark;--blue:#2450c4;--bg:light-dark(#fff,#151923);--ink:light-dark(#151923,#f1f3f8);--mut:light-dark(#525a6b,#aeb6c8);--soft:light-dark(#edf1fb,#222938);--line:light-dark(#c6cfe4,#3a4458);--btn:light-dark(#2450c4,#ffc21a);--bti:light-dark(#fff,#151923);--gold:#ffc21a;--bad:light-dark(#c4281b,#ff8f82);--good:light-dark(#0c7a4d,#5fdca0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}h1,h2{font-family:"ZCOOL QingKe HuangYou","PingFang SC",sans-serif;font-weight:400;line-height:1.15}h1{font-size:26px}h2{font-size:26px;text-wrap:balance}h3{font-size:16px}ul,ol{padding-left:1.25em}[hidden]{display:none!important}
+button,select{font:inherit;color:inherit;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 14px}button{cursor:pointer;touch-action:manipulation}button.go{background:var(--btn);color:var(--bti);border-color:var(--btn);font-weight:700}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mut{color:var(--mut)}.bad{color:var(--bad)}.good{color:var(--good)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100%;align-content:start}
+header{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding:10px 16px}nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}nav button{flex:none;border:0;background:none;color:#fff;padding:6px 11px;border-radius:9px}nav button[aria-selected=true]{background:#fff;color:#2450c4;font-weight:700}
+#work{position:sticky;top:0;z-index:3;background:var(--bg)}#stage{position:relative;background:var(--blue);height:42svh;min-height:250px;overflow:hidden}#cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#dots button{position:absolute;left:0;top:0;width:44px;height:44px;min-height:0;margin:-22px 0 0 -22px;padding:0;border:0;background:none;border-radius:50%;display:grid;place-items:center}#dots button::before{content:"";width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #2450c4;box-shadow:0 0 0 2px #fff}#dots button.hit::before{background:var(--gold);border-color:#151923;width:26px;height:26px;animation:pu 1s infinite alternate}#dots button b{position:absolute;top:36px;font-size:13px;background:#151923;color:#fff;border-radius:6px;padding:0 6px;white-space:nowrap;line-height:1.5}@keyframes pu{to{transform:scale(1.35)}}
+#ring{position:absolute;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border:5px solid var(--gold);border-radius:50%;pointer-events:none;animation:pu 1s infinite alternate}
+#views{position:absolute;right:8px;top:8px;display:grid;gap:6px}#views button{min-height:40px;padding:2px 10px;font-size:14px;border:0;background:#ffffffe8;color:#151923}
+#bar{padding:10px 14px;display:flex;gap:12px;align-items:center;min-height:68px;border-bottom:1px solid var(--line)}#bar svg{flex:none;width:92px;height:92px}#bar .t{flex:1;display:grid;gap:8px}#bar .t p{line-height:1.45}#bar.no p:first-child{color:var(--bad);font-weight:700}
+.press{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}.press i{position:absolute;inset:0;transform-origin:0 0;transform:scaleX(0);background:var(--gold);opacity:.55}.press span{position:relative}
+#tray{display:flex;gap:8px;overflow-x:auto;padding:8px 14px;background:var(--soft);scrollbar-width:thin}#tray button{flex:none;width:92px;padding:4px 4px 6px;font-size:13px;line-height:1.25;display:grid;justify-items:center;gap:2px;align-content:start}#tray img{width:62px;height:52px;object-fit:contain}#tray button[aria-pressed=true]{border-color:var(--btn);background:var(--soft);box-shadow:0 0 0 2px var(--btn)}#tray button.hit{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}#tray p{padding:12px 0;color:var(--mut)}
+#side{padding:18px 16px 40px;display:grid;gap:16px;align-content:start}
+@media(min-width:760px){#app.d3{height:100%;grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(320px,34vw,430px)}.d3 header{grid-column:1/-1}.d3 #work{position:static;display:grid;grid-template-rows:minmax(0,1fr) auto auto}.d3 #stage{height:auto;min-height:0}.d3 #side{overflow-y:auto;border-left:1px solid var(--line);padding:20px}}
+@media(max-height:520px) and (min-width:600px){header h1{display:none}header{padding:4px 12px}#app.d3{height:auto;grid-template:auto auto auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}.d3 #work{display:contents}.d3 #stage{grid-row:2/span 3;position:sticky;top:0;height:calc(100svh - 4px);min-height:240px;align-self:start}.d3 #bar,.d3 #tray,.d3 #side{grid-column:2}.d3 #side{overflow:visible;padding:14px}}
+</style>
+<div id="app" class="d3">
+<header><h1>边玩边学装电脑</h1><nav role="tablist"><button role="tab" data-v="les" id="t-les">装机课</button><button role="tab" data-v="cfg" id="t-cfg">配单</button><button role="tab" data-v="self" id="t-self">自己装</button><button role="tab" data-v="fix" id="t-fix">修电脑</button><button role="tab" data-v="tips" id="t-tips">速查</button></nav></header>
+<section id="work" aria-label="工作台"><div id="stage"><canvas id="cv" role="img" aria-label="电脑和零件的三维画面，可以拖动转视角"></canvas><div id="dots"></div><div id="ring" hidden></div><div id="views"><button data-w="front">正面</button><button data-w="rear">背面</button><button data-a="undo" id="undo">撤销</button></div></div>
+<div id="bar" aria-live="polite"><div class="t"><p>正在准备零件…</p></div></div><div id="tray" aria-label="零件托盘"></div></section>
+<style>
+.steps{display:flex;gap:4px}.steps i{flex:1;height:7px;border-radius:4px;background:var(--line)}.steps i.d{background:var(--good)}.steps i.n{background:var(--gold)}.why{border-top:1px solid var(--line);padding-top:12px}.hint{background:var(--gold);color:#151923;border-radius:10px;padding:10px 12px}.win{background:var(--blue);color:#fff;border-radius:12px;padding:16px;display:grid;gap:12px}.win button{background:#fff;color:#2450c4;border-color:#fff}.win button.o{background:none;color:#fff}
+.mon{background:#0b0d12;color:#e9edf5;border-radius:12px;border:7px solid #2a2f3a;padding:14px;min-height:150px;display:grid;gap:10px;align-content:center;font-size:15px}.mon.c{text-align:center}.mon.desk{background:#1b3f9e}.mon button{background:#ffffff1f;color:#fff;border-color:#ffffff66}.mon button[aria-pressed=true]{background:#fff;color:#151923}.mon dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}.mon dd{margin:0;font-weight:700;text-align:right}
+.led{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}.led span{display:flex;gap:6px;align-items:center}.led i{width:12px;height:12px;border-radius:50%;background:var(--line)}.led i.on{background:#ff3b2a;box-shadow:0 0 0 3px #ff3b2a44}
+.list{display:grid;gap:6px}.list button{display:flex;justify-content:space-between;gap:10px;text-align:left}.list button[aria-pressed=true]{border-color:var(--btn);font-weight:700}
+.rep{display:grid;gap:10px;list-style:none;padding:0}.rep b{display:block}
+</style>
+<section id="side" aria-live="off"></section>
+<style>
+.page{padding:22px max(16px,calc(50vw - 560px)) 60px;display:grid;gap:26px}.ord{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.ord button{flex:none}.ord button[aria-pressed=true]{background:var(--btn);color:var(--bti);border-color:var(--btn)}
+.cfg{display:grid;gap:26px}@media(min-width:860px){.cfg{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:44px;align-items:start}}.cfg>div{display:grid;gap:14px;align-content:start}.pk{display:grid;grid-template-columns:6em minmax(0,1fr) 5.2em;gap:10px;align-items:center}.pk select{width:100%}@media(max-width:600px){.pk{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.pk select{grid-row:2;grid-column:1/-1}}.pk span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:8px}.bars div{display:grid;grid-template-columns:6em minmax(0,1fr) 4em;gap:10px;align-items:center}.bars u{display:block;background:var(--soft);border-radius:5px;height:20px}.bars i{display:block;height:20px;border-radius:5px;background:var(--btn)}.bars .s i{background:light-dark(#e08a00,#ff9d3c)}.bars span:last-child{text-align:right;font-variant-numeric:tabular-nums}.ck{list-style:none;padding:0;display:grid;gap:8px}.ck li{padding-left:3.6em;position:relative}.ck b{position:absolute;left:0}
+.tips{display:grid;gap:30px 44px}@media(min-width:800px){.tips{grid-template-columns:repeat(2,minmax(0,1fr))}}.tips section{display:grid;gap:10px;align-content:start}.tips table{border-collapse:collapse;width:100%;font-size:15px}.tips td,.tips th{border-top:1px solid var(--line);padding:8px 8px 8px 0;text-align:left;vertical-align:top}.tips a{color:inherit}
+</style>
+<main id="v-cfg" class="page" hidden></main>
+<main id="v-tips" class="page" hidden><div class="tips">
+<section><h2>装机顺序</h2><ol><li>桌上：CPU、内存、固态、散热器</li><li>主板进机箱，拧螺丝</li><li>电源进机箱，风扇朝下</li><li>接线：24 针、CPU 供电、开机键、USB、风扇</li><li>显卡，再插显卡供电线</li><li>显示器线插显卡，接电，开机</li><li>BIOS 里看温度，打开 EXPO 或 XMP</li><li>装系统、装驱动、改刷新率</li></ol></section>
+<section><h2>点不亮时，按这个顺序查</h2><table><tr><th>看到什么</th><th>先查什么</th></tr><tr><td>按了完全没反应</td><td>插座、电源背后的开关、24 针、开机键小插头</td></tr><tr><td>CPU 灯不灭</td><td>左上角的 CPU 供电线，再查 CPU 有没有装好</td></tr><tr><td>DRAM 灯不灭</td><td>内存重新按紧；只留一根再试</td></tr><tr><td>VGA 灯不灭</td><td>显卡插到底没有，供电线插紧没有</td></tr><tr><td>BOOT 灯不灭</td><td>固态的螺丝、有没有装系统、启动顺序</td></tr><tr><td>灯全灭，屏幕没信号</td><td>显示器线插在哪里，显示器选了哪个输入</td></tr></table><p class="mut">灯停在哪里，只说明卡在哪一步，不一定就是那个零件坏了。各家主板的灯位置和颜色不同，以说明书为准。</p></section>
+<section><h2>几种像但不能混的插头</h2><table><tr><th>插头</th><th>插到哪里</th></tr><tr><td>24 针</td><td>主板右边，最长的那条</td></tr><tr><td>4+4 针，写着 CPU</td><td>主板左上角</td></tr><tr><td>6+2 针，写着 PCIe 或 VGA</td><td>显卡</td></tr><tr><td>16 针小插头</td><td>较新的显卡，一定要插到底</td></tr></table><p>模组电源的线，也不要和别家电源混用。电源那一头的针脚没有统一标准，混用可能直接烧掉硬盘和主板。</p></section>
+<section><h2>开机键插哪里</h2><div id="fpfig" style="max-width:300px"></div><p>大多数主板的面板针脚是这样排的，还是要以自己主板的说明书为准。按键不分正负，指示灯要分。</p></section>
+<section><h2>动手前的安全</h2><ul><li>拆装之前关机、把电源开关拨到 O、拔掉电源线，再按几下开机键放掉余电。</li><li>摸一下没刷漆的金属机箱，放掉身上的静电。</li><li>零件拿边缘，不碰金色触点。</li><li>电源盒子不要拆开，断电以后里面的电容仍然可能有危险的高压。</li></ul></section>
+<section><h2>2026 年底要知道的事</h2><ul><li>内存很贵。32 GB 的 DDR5 套装在美国大约 430 到 600 美元，一年多以前只要 100 美元左右。先看手上有没有能接着用的。</li><li>AMD 说 AM5 插槽会支持到 2029 年。英特尔下一代要换 LGA1954，和现在的 LGA1851 不通用。</li></ul><p class="mut">2026 年 12 月 30 日查的，会过时。参考 <a href="https://capitalandcompute.net/memory-prices/ddr5/">DDR5 价格追踪</a>、<a href="https://computingforgeeks.com/nova-lake-vs-zen-6/">插槽情况</a>。</p></section>
+<section><h2>这个模拟器简化了什么</h2><p>零件型号是编的，价格、帧数、温度都是示意，只为了看清谁影响谁，不能当报价和跑分用。画面里始终是同一块大主板和一款风冷。没有做水冷、灯效和理线，装系统那一步也跳过了。</p></section>
+</div></main>
+</div>
+<script src="lib/three.min.js"></script><script src="sim.js"></script><script src="lessons.js"></script><script src="scene.js"></script><script src="app.js"></script>
+</body></html>

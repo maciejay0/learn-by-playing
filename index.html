@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>边玩边学</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="五门零基础互动课：下棋、音乐和民谣吉他、开飞机、开小店、模拟炒股。">
+<meta name="description" content="六门零基础互动课：下棋、音乐和民谣吉他、开飞机、开小店、模拟炒股、装电脑。">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100svh;display:flex;flex-direction:column;background:#fff;color:#14172b;font:16px/1.6 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
@@ -10,18 +10,18 @@ header{padding:28px max(5vw,20px) 22px}
 h1,h2,p{margin:0}
 h1{font-size:clamp(32px,6vw,48px);line-height:1.15;font-weight:800}
 header p{margin-top:6px;color:#4c5166}
-main{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}main a{grid-column:span 2}main a:nth-child(n+4){grid-column:span 3}
+main{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}main a{grid-column:span 2}
 a{display:flex;flex-direction:column;gap:18px;padding:32px clamp(20px,3vw,40px) 36px;color:var(--ink);background:var(--bg);text-decoration:none}
 a svg{width:132px;height:132px;flex:none}
 h2{font-size:clamp(24px,2.6vw,32px);line-height:1.25;font-weight:800}
 a p{margin-top:8px;text-wrap:pretty}
 a:hover h2{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
 a:focus-visible{outline:4px solid var(--ink);outline-offset:-8px}
-.q{--bg:#ffc93c;--ink:#14172b}.y{--bg:#7a0f2b;--ink:#fff5f3}.f{--bg:#c9e7f8;--ink:#14212a}.s{--bg:#46c7bb;--ink:#152a2b}.k{--bg:#fbc9ae;--ink:#241a2b}
-@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}main a,main a:nth-child(n+4){grid-column:auto}a{flex-direction:row;align-items:center;padding:24px 20px}a svg{width:92px;height:92px}}
+.q{--bg:#ffc93c;--ink:#14172b}.y{--bg:#7a0f2b;--ink:#fff5f3}.f{--bg:#c9e7f8;--ink:#14212a}.s{--bg:#46c7bb;--ink:#152a2b}.k{--bg:#fbc9ae;--ink:#241a2b}.p{--bg:#2450c4;--ink:#fff}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}main a{grid-column:auto}a{flex-direction:row;align-items:center;padding:24px 20px}a svg{width:92px;height:92px}}
 @media(prefers-color-scheme:dark){body{background:#101218;color:#f2f3f7}header p{color:#b3b8c9}}
 </style></head><body>
-<header><h1>边玩边学</h1><p>五门互动课，都从零基础开始。选一个点进去。</p></header>
+<header><h1>边玩边学</h1><p>六门互动课，都从零基础开始。选一个点进去。</p></header>
 <main>
 <a class="q" href="chess/index.html">
 <svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="#14172b" stroke-width="2.5"><path d="M15 6v108M45 6v108M75 6v108M105 6v108M6 15h108M6 45h108M6 75h108M6 105h108"/></g><g stroke="#14172b" stroke-width="2.5"><circle cx="45" cy="45" r="13" fill="#14172b"/><circle cx="75" cy="75" r="13" fill="#14172b"/><circle cx="75" cy="45" r="13" fill="#fff"/><circle cx="45" cy="75" r="13" fill="#fff"/></g></svg>
@@ -38,5 +38,8 @@ a:focus-visible{outline:4px solid var(--ink);outline-offset:-8px}
 <a class="k" href="stock/index.html">
 <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M8 8h104v104H8z" fill="#fff"/><path d="M8 38h104M8 66h104M8 94h104" stroke="#fbc9ae" stroke-width="2"/><g stroke-width="3.500"><path d="M24 60v40M60 34v44M96 14v42" stroke="#cf1f2e"/><path d="M42 54v36M78 26v40" stroke="#0a7a4c"/></g><path d="M18 70h12v22H18zM54 44h12v26H54zM90 22h12v24H90z" fill="#cf1f2e"/><path d="M36 62h12v18H36zM72 36h12v20H72z" fill="#0a7a4c"/></svg>
 <div><h2>边玩边学炒股</h2><p>用虚构的公司练下单、止损和仓位，十关加一百二十天模拟盘。走势是随机的，不教猜涨跌。</p></div></a>
+<a class="p" href="pc/index.html">
+<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="8" y="8" width="104" height="104" rx="8" fill="#f3f4f2"/><rect x="18" y="18" width="66" height="72" rx="3" fill="#1d2024"/><rect x="26" y="25" width="28" height="28" rx="4" fill="#c9ced2"/><path d="M28 51V41l10 10z" fill="#ffc21a"/><path d="M62 24h4v32h-4zM71 24h4v32h-4z" fill="#fff"/><rect x="14" y="62" width="78" height="15" rx="3" fill="#3a4150"/><path d="M80 66c14 0 20 6 20 18" fill="none" stroke="#f0752b" stroke-width="5"/><rect x="14" y="94" width="34" height="14" rx="2" fill="#1d2024"/></svg>
+<div><h2>边玩边学装电脑</h2><p>在三维机箱里动手装一台，装错了开机就看得出来。还能帮客人配单、修十一台坏电脑。</p></div></a>
 </main>
 </body></html>
