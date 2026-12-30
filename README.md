@@ -6,14 +6,15 @@
 | --- | --- |
 | [`chess/`](chess/) | 边下边学棋：国际象棋、中国象棋、五子棋、9 路围棋、军棋、黑白棋 |
 | [`music/`](music/) | 音乐入门互动课：听懂音乐 + 民谣吉他，含流行歌伴奏 |
-| [`flight/`](flight/) | 边飞边学开飞机：小飞机、客机、战斗机的 3D 飞行课，构造解剖、座舱按键、安全课 |
+| [`flight/`](flight/) | 边飞边学开飞机：小飞机、客机、战斗机的 3D 飞行课，构造解剖、座舱按键、安全课，含管制通话、结冰、雷暴和风切变 |
 | [`shop/`](shop/) | 边玩边学开小店：定价、备货、现金流，加 30 天自由经营 |
 | [`stock/`](stock/) | 边玩边学炒股：虚构公司的下单练习和模拟盘 |
 | [`pc/`](pc/) | 边玩边学装电脑：认零件和看参数、三维装机、配单、修故障机 |
-| [`face/`](face/) | 看表情：三维脸上认面部动作和微表情 |
-| [`electric/`](electric/) | 电工：接灯和插座、万用表、网络和监控调试、查故障 |
-| [`security/`](security/) | 网络安全：只讲防守，十课加虚构公司里值班五天 |
-| [`wear/`](wear/) | 穿搭：颜色、比例、场合，自由搭配 |
+| [`face/`](face/) | 看表情：三维脸上认面部动作和微表情，进阶有定级、逐帧标时间、读软件输出 |
+| [`electric/`](electric/) | 电工：接灯和插座、万用表、网络和监控调试、查故障，进阶有接触器自锁、子网、VLAN |
+| [`security/`](security/) | 网络安全：只讲防守，入门和进阶各十课，在虚构公司里值班 |
+| [`wear/`](wear/) | 穿搭：颜色、比例、场合，自由搭配，进阶有同色系、尺码表、面料和风格 |
+| [`wild/`](wild/) | 荒野求生：十四课，再去山林、雪山、沙漠和无人岛撑到获救，只供了解和娱乐 |
 
 `index.html` 是首页，点进去选课。
 
@@ -33,8 +34,11 @@ python3 -m http.server
 
 `face/`、`electric/`、`security/`、`wear/` 各带一份相同的 `kit.js` 和 `kit.css`，改了要四份一起换。
 
+`face`、`electric`、`security`、`wear` 各带一份相同的 `kit.js` 和 `kit.css`（标签页、课程播放、存档），改了要四份一起换；入门课在 `data.js`，进阶课在 `adv.js`。`wild` 用的是较早的一份，两边不要互相覆盖。
+
 ## 第三方素材
 
 - 乐器录音：[tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments)，CC BY 3.0，做过修改，见 [`music/README.md`](music/README.md)
 - 三维引擎：[three.js](https://threejs.org) r149，MIT，文件在 `flight/`、`pc/`、`face/` 的 `lib/three.min.js`
 - 三维人脸：[ICT-FaceKit](https://github.com/ICT-VGL/ICT-FaceKit)，MIT，许可证全文在 `face/face-data.js` 开头
+- `face/face-data.js` 由 [`face/tools/pack.py`](face/tools/pack.py) 从 ICT-FaceKit 的 OBJ 生成
