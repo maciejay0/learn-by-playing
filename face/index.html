@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>边玩边学看表情</title>
+<meta name="claude:search" content="A Chinese-language interactive course on reading facial movements with the Facial Action Coding System (FACS). Drag sliders to move a 3D face one muscle at a time, with moving areas tinted orange, then take ten lessons on action units, typical expression patterns, intensity, asymmetry and timing. Practice modes: name the action units, copy an expression, and spot a micro-expression that flashes by. 看表情, 微表情训练, 动作单元 AU, facial expression trainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--hf:"ZCOOL XiaoWei";--c:#cdbcf5;--ci:#241a3d;--btn:light-dark(#4a2f8f,#cdbcf5);--bti:light-dark(#fff,#241a3d);--ac:#ff8a5c;--aci:#2b120a}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#tools{position:absolute;right:8px;top:8px;display:grid;gap:6px}#tools button{min-height:40px;padding:2px 10px;font-size:14px;border:0;background:#ffffffe0;color:#241a3d}#tools button[aria-pressed=true]{background:#ffb08f;box-shadow:none}
+#cap{position:absolute;left:10px;top:10px;color:#241a3d;font-size:14px;line-height:1.4;font-weight:700;max-width:46%}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:#241a3d}
+.lr{display:flex;gap:6px}.lr button{min-height:36px;padding:0 10px;font-size:14px}
+.res{display:grid;gap:6px}.res div{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.4em;gap:8px;align-items:center}.res i{display:block;height:14px;border-radius:7px;background:var(--btn)}.res span:nth-child(2){background:var(--soft);border-radius:7px}.res span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:30px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.code{font-size:20px;font-weight:700;overflow-wrap:anywhere}
+</style></head><body>
+<div id="app"><header><h1>边玩边学看表情</h1><nav role="tablist"></nav></header>
+<section id="work" aria-label="三维脸"><div id="stage"><canvas id="cv" role="img" aria-label="一张三维的脸，会随滑块改变表情，可以拖动转头"></canvas><div id="cap"></div><div id="tools"><button data-a="front">正面</button><button data-a="side">侧面</button><button data-a="tint" id="tint" aria-pressed="true">着色</button></div><p id="wait">正在准备这张脸…</p></div></section>
+<section id="side"></section></div>
+<script src="lib/three.min.js"></script><script src="kit.js"></script><script src="face-data.js"></script><script src="face3d.js"></script><script src="data.js"></script><script src="app.js"></script>
+</body></html>

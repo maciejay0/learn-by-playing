@@ -10,6 +10,10 @@
 | [`shop/`](shop/) | 边玩边学开小店：定价、备货、现金流，加 30 天自由经营 |
 | [`stock/`](stock/) | 边玩边学炒股：虚构公司的下单练习和模拟盘 |
 | [`pc/`](pc/) | 边玩边学装电脑：认零件和看参数、三维装机、配单、修故障机 |
+| [`face/`](face/) | 看表情：三维脸上认面部动作和微表情 |
+| [`electric/`](electric/) | 电工：接灯和插座、万用表、网络和监控调试、查故障 |
+| [`security/`](security/) | 网络安全：只讲防守，十课加虚构公司里值班五天 |
+| [`wear/`](wear/) | 穿搭：颜色、比例、场合，自由搭配 |
 
 `index.html` 是首页，点进去选课。
 
@@ -27,7 +31,10 @@ python3 -m http.server
 
 新建一个文件夹，入口叫 `index.html`，资源用相对路径，然后在根目录的 `index.html` 里照着加一块，再在脚本的 `C` 里加一行。首页点一下，课程就在同一页里打开。
 
+`face/`、`electric/`、`security/`、`wear/` 各带一份相同的 `kit.js` 和 `kit.css`，改了要四份一起换。
+
 ## 第三方素材
 
 - 乐器录音：[tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments)，CC BY 3.0，做过修改，见 [`music/README.md`](music/README.md)
-- 三维引擎：[three.js](https://threejs.org) r149，MIT，文件在 `flight/lib/three.min.js` 和 `pc/lib/three.min.js`
+- 三维引擎：[three.js](https://threejs.org) r149，MIT，文件在 `flight/`、`pc/`、`face/` 的 `lib/three.min.js`
+- 三维人脸：[ICT-FaceKit](https://github.com/ICT-VGL/ICT-FaceKit)，MIT，许可证全文在 `face/face-data.js` 开头

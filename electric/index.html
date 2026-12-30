@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>边玩边学电工</title>
+<meta name="claude:search" content="A Chinese-language electrician and network installer simulator for beginners. Connect wires on a board to make lamps, sockets and two-way switches work, use a tester and multimeter, make a network plug, set up a router and Wi-Fi, and install and debug security cameras. Twelve lessons, sixteen faults to repair and a free wiring board. For learning only, not for live work. 电工模拟器, 接线, 监控调试, 家庭网络, 弱电, wiring simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--hf:"ZCOOL KuaiLe";--c:#ff9a2e;--ci:#24180a;--btn:light-dark(#a94a00,#ff9a2e);--bti:light-dark(#fff,#24180a);--ac:#ffd23f;--aci:#24180a}
+#stage{background:#ffe9c9;display:grid;grid-template-rows:minmax(0,1fr) auto}#stage svg{display:block;width:100%;height:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#stage text{font:600 13px "PingFang SC","Noto Sans SC",sans-serif;fill:#24180a}#stage [data-h]{cursor:pointer}.t{cursor:pointer}.t:focus-visible{outline:none}.t:focus-visible circle{stroke:#1f6fd6;stroke-width:4}
+#note{min-height:32px;padding:4px 14px;background:#24180a;color:#fff;font-size:15px;line-height:1.5}#note.x{background:#a61d12}
+#bar{display:flex;gap:6px;overflow-x:auto;padding:7px 10px;background:var(--c);scrollbar-width:none}#bar button{flex:none;min-height:42px;border:2px solid #24180a33;background:#fff;color:#24180a;padding:3px 10px;display:flex;align-items:center;gap:6px;font-size:15px}#bar button[aria-pressed=true]{background:#24180a;color:#fff;border-color:#24180a;box-shadow:none}#bar i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #24180a55}
+@media(min-width:760px){#app:not(.full) #work{display:grid;grid-template-rows:minmax(0,1fr) auto}}
+@media(max-width:759px){#stage{height:46svh}}
+.ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.ph button{padding:4px;min-height:52px}.job{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left}
+</style></head><body>
+<div id="app"><header><h1>边玩边学电工</h1><nav role="tablist"></nav></header>
+<section id="work" aria-label="工作台"><div id="stage"><div id="pic"></div><p id="note" aria-live="polite"></p></div><div id="bar" role="toolbar" aria-label="工具"></div></section>
+<section id="side"></section></div>
+<script src="kit.js"></script><script src="sim.js"></script><script src="data.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>边玩边学穿搭</title>
+<meta name="claude:search" content="A Chinese-language interactive course on putting outfits together. Dress a mannequin by choosing jackets, tops, trousers, shoes and colours, and see comments on colour, light and dark, proportion, shape and formality. Eleven lessons, ten fix-one-piece puzzles, eight occasions with weather, and a free wardrobe. 穿搭, 配色, 审美, 衣橱, outfit builder, fashion styling game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&display=swap">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--hf:"Noto Serif SC","Songti SC";--c:#f6a9bb;--ci:#3b1020;--btn:light-dark(#a3264b,#f6a9bb);--bti:light-dark(#fff,#3b1020);--ac:#ffe27a;--aci:#3b1020}h1,h2{font-weight:900}
+#stage svg{display:block;width:100%;height:100%}#stage text{font:600 15px "PingFang SC","Noto Sans SC",sans-serif;fill:#3b1020}
+.sw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.sw button{min-height:44px;padding:0;border-radius:10px;border:2px solid #0003;font-size:0}.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--btn)}
+.nt{list-style:none;padding:0;display:grid;gap:8px}.nt li{display:grid;grid-template-columns:1.5em minmax(0,1fr);gap:6px}.nt b.y{color:var(--good)}.nt b.x{color:var(--bad)}.nt b.t{color:var(--mut)}
+.chips.sm button{min-height:40px;padding:4px 11px;font-size:15px}.lab{font-size:14px;color:var(--mut);margin-bottom:4px}
+@media(max-width:759px){#stage{height:47svh}}
+</style></head><body>
+<div id="app"><header><h1>边玩边学穿搭</h1><nav role="tablist"></nav></header>
+<section id="work" aria-label="试衣间"><div id="stage"></div></section><section id="side"></section></div>
+<script src="kit.js"></script><script src="wear.js"></script><script src="data.js"></script><script src="app.js"></script>
+</body></html>
