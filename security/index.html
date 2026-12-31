@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>边玩边学网络安全</title>
-<meta name="claude:search" content="A Chinese-language defensive cybersecurity simulator for beginners. You look after the computers of a small made-up company: spot phishing emails, read web addresses, set access rights, order firewall rules, find break-ins in login logs, plan backups and respond to an incident. Ten beginner lessons and ten advanced ones (email authentication, password hashing, network segmentation, detection rules, code review, incident timelines), a five-day duty shift, and a harder shift where you investigate before deciding. Defence only. 网络安全模拟器, 钓鱼邮件识别, 防火墙, security awareness game.">
+<meta name="claude:search" content="A Chinese-language defensive cybersecurity simulator for beginners. You look after the computers of a small made-up company: spot phishing emails, read web addresses, set access rights, order firewall rules, find break-ins in login logs, plan backups and respond to an incident. Thirty lessons in three groups, from phishing to conditional access, cloud permissions and breach notices. Five investigation cases let you filter several logs, answer questions and choose the response. Two duty shifts mix real threats with normal events. Defence only. 网络安全模拟器, 钓鱼邮件识别, 防火墙, security awareness game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="kit.css">
 <style>
@@ -14,10 +14,11 @@
 .net{display:grid;gap:7px}.net div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-radius:8px;padding:5px 10px;background:#eef3f5}.net .y{background:#d9f3e4}.net .n{background:#ffe0da}
 .big{font-size:34px;font-weight:800;line-height:1.15}.bars{display:grid;gap:8px}.bars i{display:block;height:14px;border-radius:7px;background:var(--btn)}.bars div>span{display:block;background:var(--soft);border-radius:7px}
 .perm td,.perm th{padding:6px 4px 6px 0;font-size:15px}.perm button{padding:2px 8px;min-width:52px}.rule{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:4px 4px 4px 12px}.rule button{padding:4px 12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tb{display:grid;gap:7px}.tb>div{background:#eef3f5;border-radius:8px;padding:6px 8px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.tb span{display:inline-flex;align-items:center;gap:4px;max-width:100%}.tb i{font-style:normal;font-size:13px;color:#5b6d77;flex:none}.tb b{font-weight:600;overflow-wrap:anywhere}.scr .tb button{min-height:34px;padding:2px 8px;background:#fff;border-style:solid;border-color:#c3d0d7}.scr .tb button.g{background:#ffe9a8;border-color:#8a6500}.nt2{list-style:none;padding:0;display:grid;gap:12px}
 .lab{font-size:14px;color:var(--mut);margin:6px 0 -8px}.scr .fx{background:#eef3f5;color:#17212b}.scr svg{width:100%;height:auto;display:block}.scr svg text{font:600 13px 'PingFang SC','Noto Sans SC',sans-serif;fill:#17212b}.cd{display:grid;gap:4px}.scr .cd button{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;min-height:34px;border-style:solid;border-color:#d5dde2}
 @media(max-width:759px){#stage{height:auto;max-height:46svh;min-height:120px}}
 </style></head><body>
 <div id="app"><header><h1>边玩边学网络安全</h1><nav role="tablist"></nav></header>
 <section id="work" aria-label="屏幕"><div id="stage"></div></section><section id="side"></section></div>
-<script src="kit.js"></script><script src="data.js"></script><script src="adv.js"></script><script src="app.js"></script>
+<script src="kit.js"></script><script src="data.js"></script><script src="adv.js"></script><script src="adv2.js"></script><script src="cases.js"></script><script src="app.js"></script>
 </body></html>
