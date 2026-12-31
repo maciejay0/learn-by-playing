@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>边玩边学炒股</title>
-<meta name="claude:search" content="A Chinese-language stock trading simulator for beginners using invented companies and random prices. Place market, limit and stop orders on a live order book with candlestick charts, fees, price limits and T+1 rules. Ten short levels cover candles, order types, stop losses, position size, diversification, chasing, trading costs and leverage, plus a 120-day practice account compared with an index fund. Salmon-pink newspaper look. 模拟炒股, 股票入门, 模拟盘, paper trading.">
+<meta name="claude:search" content="A Chinese-language stock trading course that starts from what a share is, using invented companies and random prices. Nine picture lessons with no jargon and a practice account with only buy, sell and next day come first. Place market, limit and stop orders on a live order book with candlestick charts, fees, price limits and T+1 rules. Then ten levels on candles, stop losses, position size, costs and leverage, and a 120-day account compared with an index fund. 模拟炒股, 股票入门, 模拟盘, paper trading.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&display=swap">
 <style>
@@ -18,7 +18,10 @@ button.go{background:var(--btn);color:var(--bti);border-color:var(--btn);font-we
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><div class="wrap">
 <style>
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;margin-bottom:12px}nav{display:flex;gap:6px}nav button{font-weight:700}
+.gl{all:unset;cursor:pointer;color:var(--blue);text-decoration:underline dotted 2px;text-underline-offset:4px;font-weight:700}.gl:focus-visible{outline:2px solid var(--blue)}#gp{position:fixed;inset:auto 0 0;z-index:9;background:var(--btn);color:var(--bti);padding:16px max(5vw,18px) 24px;font-size:17px}#gp b{font-size:20px}
+.zc{max-width:680px;width:100%;margin-inline:auto;font-size:17px}.zc h2{font-size:25px}.zv{display:grid;gap:10px}.zp{display:block;width:100%;background:var(--soft);border-radius:12px}.zp text{font-size:13px;fill:var(--ink)}.zb{font-size:18px}.sp{justify-content:space-between}.lv .yes{opacity:1;border-color:var(--btn);background:#ffe08a;color:#241a2b;font-weight:700}.tap{cursor:pointer}.zq b{font-size:20px;min-width:9em;text-align:center}.qt{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.qt button{grid-column:span 2;font-weight:700;padding:6px}.qt button:nth-child(n+4){grid-column:span 3;font-weight:400}.qt [aria-pressed=true]{color:var(--bti)}.opts3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var(--blue)}
+.ezt b{font-size:38px;line-height:1.15;font-variant-numeric:tabular-nums}.ezs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ezs button{text-align:left;display:grid;line-height:1.4;padding:8px 12px}.ezs span{font-size:14px;font-variant-numeric:tabular-nums}.ezs [aria-pressed=true]{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}.ezb{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.ezb button{grid-column:span 2;padding:6px 4px}.ezb button:nth-child(n+4){grid-column:span 3}.eznx{position:sticky;bottom:0;background:var(--card);padding:8px 0;margin-bottom:-8px}.eznx .go{flex:2;min-height:52px}.eznx button{flex:1}.ezk{list-style:none;display:grid;gap:6px}.ezk li{padding-left:28px;position:relative}.ezk li::before{content:"";position:absolute;left:2px;top:5px;width:14px;height:14px;border:2px solid var(--line);border-radius:4px}.ezk .ok{color:var(--mut)}.ezk .ok::before{background:var(--line)}.ezk .now{font-weight:700}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;margin-bottom:12px}nav{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none;padding:3px;margin:-3px}nav button{flex:none}nav button{font-weight:700}
 main,.two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .desk{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.desk{grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);align-items:start}.two{grid-template-columns:1fr 1fr;align-items:start}}
 .strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}.strip button{flex:none;display:grid;text-align:left;line-height:1.3;padding:6px 12px;font-size:15px}.strip span{font-size:14px;font-variant-numeric:tabular-nums}.strip button[aria-pressed=true] span{color:inherit}
@@ -33,8 +36,8 @@ main,.two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.kv p{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35}.kv b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
 .lv{display:grid;gap:6px}.lv button{display:flex;justify-content:space-between;gap:10px;text-align:left}svg.ch{display:block;width:100%}svg.ch text{font-size:13px;fill:var(--ink)}
 </style>
-<header><h1>边玩边学炒股</h1><nav role="tablist"><button role="tab" id="t-les" data-v="les">关卡</button><button role="tab" id="t-sim" data-v="sim">模拟盘</button><button role="tab" id="t-tips" data-v="tips">速查</button></nav></header>
-<main id="v-les"></main><main id="v-sim" hidden></main>
+<header><h1>边玩边学炒股</h1><nav role="tablist"><button role="tab" id="t-zero" data-v="zero">零基础</button><button role="tab" id="t-easy" data-v="easy">练手盘</button><button role="tab" id="t-les" data-v="les">关卡</button><button role="tab" id="t-sim" data-v="sim">模拟盘</button><button role="tab" id="t-tips" data-v="tips">速查</button></nav></header>
+<main id="v-zero"></main><main id="v-easy" hidden></main><main id="v-les" hidden></main><main id="v-sim" hidden></main>
 <main id="v-tips" hidden><div class="two">
 <section class="card"><h2>三种单子</h2><ul class="list"><li><b>市价单</b>：现在就要成交，价格由盘口决定。买的比看到的贵一点，卖的便宜一点。</li><li><b>限价单</b>：价格由你定，但可能一直不成交。当天有效。</li><li><b>止损单</b>：跌到你定的价格，就自动按市价卖出。遇到跳空低开，成交价会比止损价更差。</li></ul></section>
 <section class="card"><h2>下单前问自己</h2><ul class="list"><li>我为什么买？什么情况说明我错了？</li><li>错了的话，会亏多少钱？占账户几成？</li><li>这笔钱最近几年用不用得上？</li><li>如果只是买一只便宜的指数基金，会不会更省心？</li></ul></section>
@@ -42,5 +45,6 @@ main,.two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 <section class="card"><h2>日股的规则</h2><ul class="list"><li>一般 100 股一个单位，买当天就能卖。</li><li>东京交易时间 9:00 到 11:30，12:30 到 15:30。</li><li>一天的涨跌限制按股价分档，不是固定的百分比。</li><li>卖出赚到的钱，税率一般是 20.315%；放在 NISA 账户里的不收。</li></ul></section>
 <section class="card"><h2>这些数字核对到 2026 年 12 月</h2><p>规则和费率会改，各家券商也不一样。真开户、真下单之前，以交易所和你的券商写的为准。模拟盘里的日股规则做了简化：涨跌限制统一按 20%，手续费按 0.05% 算。</p></section>
 <section class="card"><h2>这个模拟和真市场差在哪</h2><p>公司、新闻和价格都是编的，走势由随机数生成，所以<b>没有能学会的涨跌规律</b>。它教的是怎么下单、怎么控制亏损、费用有多大。你的单子也不会推动价格。在这里赚了钱，不代表真的会赚；这里的内容也不是投资建议。</p></section>
+<section class="card"><h2>行话词典</h2><div id="dict"></div></section>
 <section class="card"><h2>颜色习惯</h2><p>中国和日本习惯红涨绿跌，美国相反。</p><div class="row"><button id="alt" aria-pressed="false">换成绿涨红跌</button></div></section>
-</div></main></div>
+</div></main></div><div id="gp" role="status" hidden></div>

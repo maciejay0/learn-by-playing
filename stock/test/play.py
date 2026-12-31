@@ -5,7 +5,7 @@ U=(Path(__file__).resolve().parent.parent/'index.html').as_uri()
 async def main():
   async with async_playwright() as pw:
     b=await pw.chromium.launch(channel='chrome',args=['--no-sandbox']);c=await b.new_context(viewport={'width':390,'height':844});p=await c.new_page();p.set_default_timeout(6000);p.on('pageerror',lambda e:print('ERR',str(e)[:200],(e.stack or '')[:300]))
-    await p.goto(U);await p.wait_for_timeout(500);None
+    await p.goto(U);await p.wait_for_timeout(500);await p.click('#t-les');await p.wait_for_timeout(200)
     ck=lambda s:p.click('main:not([hidden]) '+s)
     async def nx(i): await p.wait_for_timeout(120);ok=await p.query_selector('[data-a=nx]');print('level',i+1,'pass' if ok else 'FAIL',(await p.inner_text('#lw'))[:120].replace('\n',' '));await ck('[data-a=nx]')
     for o in (1,0,1): await ck(f'[data-o="{o}"]')
