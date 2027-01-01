@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>边玩边学</title>
-<meta name="claude:search" content="Home page of a Chinese-language collection of eleven interactive beginner courses: board games, music and folk guitar, flying a plane, haggling and trading as a port merchant, practice stock trading, building a PC, reading facial expressions, wiring and home networks, defensive cybersecurity, putting outfits together, and wilderness survival. Tap a large coloured tile and the course opens at once in the same page, with a bar to go back. Tiles show how many lessons are done. 互动课合集, 学习游戏, learn by playing.">
-<meta name="description" content="十一门零基础互动课：下棋、音乐和民谣吉他、开飞机、做买卖、模拟炒股、装电脑、看表情、电工、网络安全、穿搭、荒野求生。">
+<meta name="claude:search" content="Home page of a Chinese-language collection of twelve interactive beginner courses: board games, music and folk guitar, flying a plane, haggling and trading as a port merchant, practice stock trading, building a PC, reading facial expressions, wiring and home networks, defensive cybersecurity, putting outfits together, wilderness survival, and game theory. Tap a large coloured tile and the course opens at once in the same page, with a bar to go back. Tiles show how many lessons are done. 互动课合集, 学习游戏, learn by playing.">
+<meta name="description" content="十二门零基础互动课：下棋、音乐和民谣吉他、开飞机、做买卖、模拟炒股、装电脑、看表情、电工、网络安全、穿搭、荒野求生、博弈论。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101218);--tx:light-dark(#14172b,#f2f3f7);--mu:light-dark(#4c5166,#b3b8c9)}
@@ -10,7 +10,7 @@
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
 [hidden]{display:none!important}h1,h2,p{margin:0}
-.q{--b:#ffc93c;--ink:#14172b}.y{--b:#7a0f2b;--ink:#fff5f3}.f{--b:#c9e7f8;--ink:#14212a}.s{--b:#46c7bb;--ink:#152a2b}.k{--b:#fbc9ae;--ink:#241a2b}.p{--b:#2450c4;--ink:#fff}.e{--b:#cdbcf5;--ink:#241a3d}.l{--b:#ff9a2e;--ink:#24180a}.n{--b:#123a4a;--ink:#eaf7f6}.w{--b:#f6a9bb;--ink:#3b1020}.g{--b:#1f4d33;--ink:#f4f7e6}
+.q{--b:#ffc93c;--ink:#14172b}.y{--b:#7a0f2b;--ink:#fff5f3}.f{--b:#c9e7f8;--ink:#14212a}.s{--b:#46c7bb;--ink:#152a2b}.k{--b:#fbc9ae;--ink:#241a2b}.p{--b:#2450c4;--ink:#fff}.e{--b:#cdbcf5;--ink:#241a3d}.l{--b:#ff9a2e;--ink:#24180a}.n{--b:#123a4a;--ink:#eaf7f6}.w{--b:#f6a9bb;--ink:#3b1020}.g{--b:#1f4d33;--ink:#f4f7e6}.t{--b:#d13a22;--ink:#fff6ec}
 </style></head><body>
 <style>
 #home{min-height:100%;display:flex;flex-direction:column}header{padding:28px max(5vw,20px) 22px}h1{font-size:clamp(32px,6vw,48px);line-height:1.15;font-weight:800}header p{margin-top:6px;color:var(--mu)}
@@ -19,10 +19,9 @@ main svg{width:132px;height:132px;flex:none}h2{font-size:clamp(23px,2.6vw,32px);
 main a:hover h2{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}main a:active{filter:brightness(.94)}main a:focus-visible{outline:4px solid currentColor;outline-offset:-6px}
 @media(min-width:1181px){main a{padding:28px 22px 32px}h2{font-size:clamp(22px,1.9vw,30px)}}
 @media(max-width:1180px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:761px){main a:last-child{grid-column:span 2}}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}main a{flex-direction:row;align-items:center;padding:22px 20px}main svg{width:88px;height:88px}}
 </style>
-<div id="home"><header><h1>边玩边学</h1><p>十一门互动课，都从零基础开始，有几门带进阶。点一个就进去。</p></header>
+<div id="home"><header><h1>边玩边学</h1><p>十二门互动课，都从零基础开始，有几门带进阶。点一个就进去。</p></header>
 <main>
 <a class="q" href="#chess" data-c="chess">
 <svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="#14172b" stroke-width="2.5"><path d="M15 6v108M45 6v108M75 6v108M105 6v108M6 15h108M6 45h108M6 75h108M6 105h108"/></g><g stroke="#14172b" stroke-width="2.5"><circle cx="45" cy="45" r="13" fill="#14172b"/><circle cx="75" cy="75" r="13" fill="#14172b"/><circle cx="75" cy="45" r="13" fill="#fff"/><circle cx="45" cy="75" r="13" fill="#fff"/></g></svg>
@@ -57,6 +56,9 @@ main a:hover h2{text-decoration:underline;text-decoration-thickness:3px;text-und
 <a class="g" href="#wild" data-c="wild">
 <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="6" y="6" width="108" height="108" rx="8" fill="#22355f"/><circle cx="90" cy="28" r="9" fill="#f3f1dc"/><path d="M6 74l26-34 22 26 20-22 40 36v26a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8z" fill="#3f6a52"/><path d="M6 86h108v20a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8z" fill="#a3964a"/><path d="M16 98L50 56l16 42z" fill="#2f74d0"/><path d="M34 98l16-42 16 42z" fill="#205297"/><path d="M76 100q-4-14 6-22 0 8 4 8 0-14 8-20 0 12 6 18t2 16z" fill="#ff8a1f"/><path d="M84 100q-2-9 5-14 5 7 5 14z" fill="#ffd84a"/><path d="M72 102l34-5M72 97l34 5" stroke="#4a3020" stroke-width="5" stroke-linecap="round"/></svg>
 <div><h2>边玩边学荒野求生</h2><p>像素小游戏。自己走、捡柴、打火、搭窝，十二关学会了，再去山林、雪山、沙漠和无人岛活到有人来。选错了，小人会演给你看。</p><span class="pg"></span></div></a>
+<a class="t" href="#game" data-c="game">
+<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M4 82h112v30H4z" fill="#7c1f10"/><path d="M4 78h112v8H4z" fill="#a8281a"/><g transform="translate(34 46) scale(0.62)"><path d="M-8-28L-36-54 -38-10z" fill="#d2601a" /><path d="M-20-28L-32-43 -33-20z" fill="#3a1d14" /><path d="M8-28L36-54 38-10z" fill="#d2601a" /><path d="M20-28L32-43 33-20z" fill="#3a1d14" /><clipPath id="gt1"><path d="M0-32C24-32 36-18 36-2 36 20 16 42 0 42S-36 20-36-2C-36-18-24-32 0-32z"/></clipPath><path d="M0-32C24-32 36-18 36-2 36 20 16 42 0 42S-36 20-36-2C-36-18-24-32 0-32z" fill="#ee7f2f" /><g clip-path="url(#gt1)"><path d="M14-60Q44 0 6 60H70V-60z" fill="#1a0a08" opacity=".13"/><ellipse cx="-26" cy="-30" rx="16" ry="9" fill="#ffffff44"/></g><path d="M0 42Q-4 10 -36-2 -34 24 0 42z" fill="#fff6ea" /><path d="M0 42Q4 10 36-2 34 24 0 42z" fill="#fff6ea" /><circle cx="0" cy="36" r="6" fill="#2a1a14"/><circle cx="-16" cy="-6" r="5" fill="#1d1416"/><circle cx="-17.5" cy="-7.8" r="1.6" fill="#fff"/><circle cx="16" cy="-6" r="5" fill="#1d1416"/><circle cx="14.5" cy="-7.8" r="1.6" fill="#fff"/><path d="M4 26q8 2 13-5" fill="none" stroke="#2a1a14" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(87 46) scale(0.62)"><path d="M-8-34L-36-52 -36-18z" fill="#6d4a30" /><path d="M8-34L36-52 36-18z" fill="#6d4a30" /><clipPath id="gt2"><path d="M0-38C28-38 38-18 38 4 38 28 22 40 0 40S-38 28-38 4C-38-18-28-38 0-38z"/></clipPath><path d="M0-38C28-38 38-18 38 4 38 28 22 40 0 40S-38 28-38 4C-38-18-28-38 0-38z" fill="#8f6742" /><g clip-path="url(#gt2)"><path d="M14-60Q44 0 6 60H70V-60z" fill="#1a0a08" opacity=".13"/><ellipse cx="-26" cy="-30" rx="16" ry="9" fill="#ffffff44"/></g><circle cx="-17" cy="-6" r="18" fill="#f7e3c0"/><circle cx="-17" cy="-6" r="11" fill="#ffb11f"/><circle cx="-17" cy="-6" r="6" fill="#1d1416"/><circle cx="-19" cy="-8" r="2" fill="#fff"/><circle cx="17" cy="-6" r="18" fill="#f7e3c0"/><circle cx="17" cy="-6" r="11" fill="#ffb11f"/><circle cx="17" cy="-6" r="6" fill="#1d1416"/><circle cx="15" cy="-8" r="2" fill="#fff"/><path d="M-7 4H7L0 18z" fill="#e6862a" /><path d="M-14 26q5 6 10 0 4 6 8 0 5 6 10 0" fill="none" stroke="#6d4a30" stroke-width="3"/></g><g fill="#ffd23f" stroke="#a87400" stroke-width="2"><circle cx="48" cy="98" r="8"/><circle cx="60" cy="92" r="8"/><circle cx="72" cy="98" r="8"/></g></svg>
+<div><h2>边玩边学博弈论</h2><p>两局说清楚。先跟一个会说话、也会骗你的人搭伙，再跟会看穿你的门将踢点球。想多玩，还有六个小局和擂台。</p><span class="pg"></span></div></a>
 </main>
 </div>
 <style>
@@ -79,7 +81,8 @@ const C={ // 颜色，名字，离开时要不要整个关掉（有声音的要�
  electric:['l','边玩边学电工',0,()=>n(get('electric-coach-1').done)],
  security:['n','边玩边学网络安全',0,()=>n(get('security-coach-1').done)],
  wear:['w','边玩边学穿搭',0,()=>n(get('wear-coach-1').done)],
- wild:['g','边玩边学荒野求生',1,()=>n(get('wild-coach-1').done)+n((get('wild-coach-1').x||{}).m)]};
+ wild:['g','边玩边学荒野求生',1,()=>n(get('wild-coach-1').done)+n((get('wild-coach-1').x||{}).m)],
+ game:['t','边玩边学博弈论',0,()=>n(get('game-coach-1').done)+['g1','g2'].filter(k=>(get('game-coach-1').x||{})[k]).length,'局']};
 let cur=null,last='';try{last=localStorage.getItem('home-last')||''}catch(e){}
 function marks(){for(const a of document.querySelectorAll('main a')){const k=a.dataset.c,m=C[k][3]();a.querySelector('.pg').textContent=(m?`已学 ${m} ${C[k][4]||'节'}`:'')+(k==last?(m?'，':'')+'上次在这里':'')}}
 function close(){$('seat').textContent='';cur=null}

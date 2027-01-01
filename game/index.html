@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>边玩边学博弈论</title>
+<meta name="claude:search" content="Game theory in Chinese, explained in two games. Trade sealed bags for six rounds with one of six simulated people who talk, bluff, hesitate and hold grudges, then read their real thoughts. They remember you next time. Take fifteen penalty kicks against a keeper who learns your habits. Extra: six short games with cartoon animals and a strategy tournament that evolves over eighty generations. Vermilion and gold cartoon stage. 博弈论入门, 囚徒困境, 纳什均衡, Axelrod tournament.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="kit.css">
+<style>
+:root{--hf:"PingFang SC";--c:#d13a22;--ci:#fff6ec;--btn:light-dark(#b02c17,#ff9d80);--bti:light-dark(#fff,#34100a);--ac:#ffd23f;--aci:#2a1d00}h1,h2{font-weight:800}
+#work{background:#ffdcbf}#stage{background:#ffdcbf;height:37svh;min-height:230px}#stage svg{display:block;width:100%;height:100%;overflow:visible}#stage text{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif}
+.fly{transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.talk{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center}.talk p{background:var(--soft);border-radius:4px 12px 12px 12px;padding:8px 12px}.ico{display:block;flex:none}
+.sl{grid-template-columns:4.2em minmax(0,1fr) 2.6em}.sl output{font-size:22px;font-weight:800}.opt.two button{min-height:54px;font-weight:700}.who{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center}
+.mx{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;max-width:420px}.mx b{display:flex;align-items:center;gap:4px;justify-content:center}.mx i{font-style:normal;text-align:center;background:var(--soft);border-radius:10px;padding:8px;font-variant-numeric:tabular-nums}.mx .hi{background:var(--ac);color:var(--aci);font-weight:700}
+.ar{display:grid;gap:34px}.ar section{display:grid;gap:14px;align-content:start;scroll-margin-top:8px}.dial{display:grid;gap:6px}.dial button{padding:6px 12px}.ar .go{font-size:18px;min-height:52px}
+.pop{display:grid;grid-template-columns:32px 3.4em minmax(0,1fr) 3.4em;gap:8px;align-items:center;height:36px}.pop i{height:18px;background:var(--soft);border-radius:5px;overflow:hidden}.pop i b{display:block;height:100%;background:light-dark(#8d6f64,#a98d83);border-radius:5px}.pop em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}.pop.me{font-weight:800}.pop.me i b{background:light-dark(#d13a22,#ff7a58)}.pop.out{color:var(--mut)}.pop.out .ico{opacity:.45}
+.gen{display:grid;grid-template-columns:auto minmax(0,1fr) 5em;gap:12px;align-items:center}.gen b{text-align:right}.ev{padding-left:1.2em}.vs{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px;line-height:1.45}.vs em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:700}
+.mine{justify-self:end;max-width:88%;background:var(--btn);color:var(--bti);border-radius:12px 4px 12px 12px;padding:8px 12px;overflow-wrap:anywhere}.qk{display:flex;flex-wrap:wrap;gap:8px}.qk button{text-align:left;padding:6px 12px}.ppl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ppl button{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;align-items:center;text-align:left;padding:6px 8px;line-height:1.35}.gm{border-top:2px solid var(--line);padding-top:16px;display:grid;gap:10px}.gm h3{font-size:20px}.kick button{min-height:72px;font-size:20px}
+.tl{display:grid;gap:8px}.tl>div{display:grid;grid-template-columns:1.4em minmax(0,1fr);gap:8px}.tl u{color:var(--bad);text-decoration:none;font-weight:700}.ls{border-left:5px solid var(--ac);padding-left:12px}.ls b{font-size:18px}.talk p{overflow-wrap:anywhere}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px 18px}.cast>div{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:center;font-size:15px;line-height:1.45}
+.goal ul{list-style:none;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}.goal li{border:2px solid var(--line);border-radius:12px;padding:10px 14px}.goal li.d{border-color:var(--good)}.goal li.d b{color:var(--good)}
+@media(min-width:900px){.ar{grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:48px}.goal{grid-column:1/-1}}
+</style></head><body>
+<div id="app"><header><h1>边玩边学博弈论</h1><nav role="tablist"></nav></header>
+<section id="work" aria-label="牌桌"><div id="stage"></div></section><section id="side"></section></div>
+<script src="kit.js"></script><script src="sim.js"></script><script src="ani.js"></script><script src="data.js"></script><script src="arena.js"></script><script src="human.js"></script><script src="duel.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,38 @@
+/* 十二种动物和“你”。head(名字, 表情) 画在 100×100 的格子里，中心是 0,0。表情：n 平常 h 高兴 a 生气 s 吃惊 */
+const ANI=(()=>{
+const N={cow:'老牛',wolf:'狼',parrot:'鹦鹉',elephant:'大象',dog:'小狗',owl:'猫头鹰',fox:'狐狸',cat:'猫',bear:'熊',rat:'老鼠',rabbit:'兔子',monkey:'猴子',you:'你'};
+const p=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,c=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,e=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`,two=f=>f(-1)+f(1);
+let id=0;
+/* 脸：底色，右边一块暗面，左上一道亮边 */
+const face=(d,f)=>{const i='af'+(++id);return`<clipPath id="${i}"><path d="${d}"/></clipPath>${p(d,f)}<g clip-path="url(#${i})">${p('M14-60Q44 0 6 60H70V-60z','#1a0a08','opacity=".13"')}${e(-26,-30,16,9,'#ffffff44')}</g>`};
+const eyes=(m,y=-6,x=16,k='#1d1416')=>two(s=>m=='h'?`<path d="M${s*x-7} ${y+3}q7-10 14 0" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round"/>`:m=='s'?c(s*x,y,9,'#fff')+c(s*x,y,4,'#1d1416'):c(s*x,y,5,k)+c(s*x-1.500,y-1.800,1.600,'#fff')+(m=='a'?`<path d="M${s*(x+10)} ${y-14}L${s*(x-8)} ${y-7}" stroke="${k}" stroke-width="5" stroke-linecap="round"/>`:''));
+const mouth=(m,y,k='#1d1416',w=9)=>m=='s'?e(0,y+3,5,6,k):`<path d="M${-w} ${y+(m=='a'?5:0)}Q0 ${y+(m=='a'?-5:m=='h'?12:6)} ${w} ${y+(m=='a'?5:0)}" fill="none" stroke="${k}" stroke-width="3.500" stroke-linecap="round"/>`;
+const R='M0-38C28-38 38-18 38 4 38 28 22 40 0 40S-38 28-38 4C-38-18-28-38 0-38z',T='M0-32C24-32 36-18 36-2 36 20 16 42 0 42S-36 20-36-2C-36-18-24-32 0-32z';
+const D={
+cow:m=>two(s=>p(`M${s*20}-32Q${s*40}-34 ${s*36}-52 ${s*26}-46 ${s*12}-36z`,'#d9b98a')+e(s*42,-14,13,8,'#d8cdbd'))+face(R,'#f6f1e8')+p('M4-38C30-38 38-16 37-2 22 4 8-8 4-38z','#4a3a38')+e(0,22,26,16,'#f0a99a')+c(-9,20,3,'#8d4a42')+c(9,20,3,'#8d4a42')+eyes(m,-8,17,'#1d1416')+(m=='n'||m=='a'?'':'')+mouth(m,28,'#8d4a42'),
+wolf:m=>two(s=>p(`M${s*8}-30L${s*34}-54 ${s*38}-10z`,'#56606e')+p(`M${s*18}-30L${s*31}-44 ${s*33}-20z`,'#2f3742'))+face(T,'#76828f')+p('M-36 0Q-20 8-10 0L0-10 10 0Q20 8 36 0 30 26 0 42-30 26-36 0z','#dfe5ea')+p('M-8 12H8L0 21z','#1d1416')+eyes(m=='n'?'a':m,-8,17,'#3a2a00')+mouth(m,26)+two(s=>p(`M${s*4} 30l${s*5} 0 ${-s*2.5} 7z`,'#fff')),
+parrot:m=>p('M-6-34Q-14-58 6-54 2-46 8-34zM6-34Q8-52 24-46 16-42 18-32z','#ffd23f')+face(R,'#1fa36f')+e(-16,-4,14,16,'#fff')+e(16,-4,14,16,'#fff')+eyes(m,-6,15)+p('M-13 6Q0-6 13 6 12 26 0 34-4 26-13 22z','#ffb11f')+p('M-13 14Q0 8 13 14','none','stroke="#a85e00" stroke-width="2.500"'),
+elephant:m=>two(s=>p(`M${s*20}-26Q${s*56}-46 ${s*54}-4 ${s*52} 26 ${s*24} 18z`,'#8398ae')+p(`M${s*28}-18Q${s*48}-30 ${s*46}-4 ${s*44} 14 ${s*28} 10z`,'#c79aa4'))+face('M0-38C24-38 32-20 32-2 32 16 20 26 0 26S-32 16-32-2C-32-20-24-38 0-38z','#a5b8cb')+p('M-11 6Q0 0 11 6L10 34Q12 50 26 46 24 58 8 54-8 50-9 34z','#a5b8cb')+`<path d="M-8 20H9M-8 30H9" stroke="#8398ae" stroke-width="3"/>`+eyes(m,-8,17)+two(s=>p(`M${s*16} 18Q${s*18} 32 ${s*28} 32 ${s*22} 24 ${s*24} 16z`,'#fff8ea')),
+dog:m=>face(R,'#e2a55f')+p('M-10-37Q0-14-6 10H6Q0-14 10-37z','#fff3df')+two(s=>p(`M${s*22}-34Q${s*52}-34 ${s*46} 14 ${s*30} 22 ${s*27}-6z`,'#8a5427'))+e(0,20,19,14,'#fff3df')+e(0,12,8,6,'#2a1a14')+eyes(m,-8,16)+mouth(m,24)+(m=='h'?p('M-5 30H7Q8 42 1 42T-5 30z','#ee6b72'):''),
+owl:m=>two(s=>p(`M${s*8}-34L${s*36}-52 ${s*36}-18z`,'#6d4a30'))+face(R,'#8f6742')+two(s=>(m=='h'?c(s*17,-6,18,'#f7e3c0')+`<path d="M${s*17-10}-2q10-13 20 0" fill="none" stroke="#1d1416" stroke-width="5" stroke-linecap="round"/>`:c(s*17,-6,18,'#f7e3c0')+c(s*17,-6,m=='s'?13:11,'#ffb11f')+c(s*17,-6,6,'#1d1416')+c(s*17-2,-8,2,'#fff')))+(m=='a'?two(s=>`<path d="M${s*32}-26L${s*6}-16" stroke="#4a2f1c" stroke-width="6" stroke-linecap="round"/>`):'')+p('M-7 4H7L0 18z','#e6862a')+`<path d="M-14 26q5 6 10 0 4 6 8 0 5 6 10 0" fill="none" stroke="#6d4a30" stroke-width="3"/>`,
+fox:m=>two(s=>p(`M${s*8}-28L${s*36}-54 ${s*38}-10z`,'#d2601a')+p(`M${s*20}-28L${s*32}-43 ${s*33}-20z`,'#3a1d14'))+face(T,'#ee7f2f')+two(s=>p(`M0 42Q${s*4} 10 ${s*36}-2 ${s*34} 24 0 42z`,'#fff6ea'))+c(0,36,6,'#2a1a14')+eyes(m,-6,16)+(m=='h'||m=='n'?`<path d="M4 26q8 2 13-5" fill="none" stroke="#2a1a14" stroke-width="3" stroke-linecap="round"/>`:mouth(m,22)),
+cat:m=>two(s=>p(`M${s*8}-30L${s*34}-52 ${s*37}-8z`,'#3b3947')+p(`M${s*20}-29L${s*31}-41 ${s*32}-20z`,'#c98494'))+face(R,'#4a4858')+two(s=>e(s*16,-5,10,8,m=='s'?'#fff':'#e9dc5a')+(m=='h'?p(`M${s*16-11}-5a10 8 0 0 1 21 0z`,'#4a4858'):'')+e(s*16,-5,3,7,'#17141c'))+(m=='a'?two(s=>`<path d="M${s*28}-20L${s*6}-11" stroke="#22202b" stroke-width="5"/>`):'')+p('M-5 9H5L0 15z','#e58a9b')+mouth(m,20,'#e9e6f2',7)+`<path d="M-24 14l-20-4M-24 20l-20 4M24 14l20-4M24 20l20 4" stroke="#d9d6e6" stroke-width="2"/>`,
+bear:m=>two(s=>c(s*28,-30,13,'#5f3820')+c(s*28,-30,7,'#c48b62'))+face(R,'#7d4d2d')+e(0,18,20,15,'#dcb088')+e(0,10,8,6,'#2a1a14')+eyes(m,-8,16)+mouth(m,20),
+rat:m=>two(s=>c(s*28,-28,19,'#a79fa8')+c(s*28,-28,12,'#eab1b5'))+face('M0-28C24-28 32-12 32 2 30 22 12 42 0 42S-30 22-32 2C-32-12-24-28 0-28z','#bdb5bd')+c(0,36,6,'#e0747f')+eyes(m,-2,14)+p('M-5 24H5V32H-5z','#fff')+`<path d="M-16 24l-22-4M-16 28l-22 5M16 24l22-4M16 28l22 5" stroke="#6c656d" stroke-width="2"/>`,
+rabbit:m=>two(s=>p(`M${s*4}-28Q${s*2}-60 ${s*16}-62 ${s*28}-58 ${s*22}-26z`,'#f4eef0')+p(`M${s*10}-32Q${s*9}-52 ${s*16}-54 ${s*22}-50 ${s*18}-30z`,'#f1a9b3'))+face(R,'#fffafa')+two(s=>e(s*24,12,8,5,'#f7c3c9'))+eyes(m,-4,16)+p('M-5 8H5L0 14z','#e0747f')+mouth(m,18,'#7a4a50',8)+p('M-5 24H5V33H-5z','#fff','stroke="#cbbcc0" stroke-width="1.500"'),
+monkey:m=>two(s=>c(s*38,-4,12,'#8d5330')+c(s*38,-4,7,'#f0c49a'))+face(R,'#a4653c')+p('M0-16Q12-28 26-18 34-4 24 10 28 34 0 36-28 34-24 10-34-4-26-18-12-28 0-16z','#f4cda4')+eyes(m,-6,13)+c(-4,8,2,'#7a4526')+c(4,8,2,'#7a4526')+mouth(m,18,'#7a4526',12),
+you:m=>c(0,0,40,'#ffd23f')+p('M14-37A40 40 0 0 1 14 37Q34 0 14-37z','#1a0a08','opacity=".13"')+`<text y="15" text-anchor="middle" style="font-size:42px;font-weight:800" fill="#2a1d00">你</text>`};
+/* 人：肤色、头发、衣服，x 是眼镜胡子之类 */
+const man=(skin,hair,coat,x='')=>m=>p('M-46 62Q-44 38-16 34H16Q44 38 46 62z',coat)+p('M-9 24H9V40Q0 46-9 40z',skin)+hair[0]+face('M0-36C22-36 30-20 30-2 30 20 14 34 0 34S-30 20-30-2C-30-20-22-36 0-36z',skin)+eyes(m,-2,12)+mouth(m,16,'#8a3b2e',8)+hair[1]+x;
+const gl='<g fill="none" stroke="#3a2a24" stroke-width="3"><circle cx="-12" cy="-2" r="10"/><circle cx="12" cy="-2" r="10"/><path d="M-2-3h4"/></g>',cap=f=>['',p('M-33-8Q-36-42 0-42T33-8Q20-24 0-24T-33-8z',f)];
+Object.assign(N,{zhou:'老周',tang:'小唐',lin:'林姐',jie:'阿杰',chen:'陈老师',yu:'小雨',gk:'门将'});
+Object.assign(D,{
+zhou:man('#d9a06f',['',p('M-32-10Q-34-44 0-44T32-10L26-20H-26z','#3c6a8f')+p('M-26-22H30Q42-20 44-14H10z','#2b4f6d')],'#54606b',p('M-10 10Q0 5 10 10L8 13Q0 10-8 13z','#4a3428')),
+tang:man('#f0c49c',cap('#2a2230'),'#3f8f5f',p('M-20-40Q-10-54 4-42 16-54 24-36z','#2a2230')),
+lin:man('#f2cba6',[p('M-36 22Q-42-44 0-44T36 22Q28 34 20 22V-10H-20V22Q-28 34-36 22z','#5a3324'),p('M-31-4Q-30-36 4-36 26-34 31-4 20-22-4-24-20-22-31-4z','#5a3324')],'#a8455e'),
+jie:man('#e8b78c',['',p('M-32-8Q-38-46 6-46 38-42 32-8 28-24 16-26-8-20-22-28-30-22-32-8z','#1f1b22')],'#26324a',p('M-7 36L0 46 7 36 4 62H-4z','#d13a22')),
+chen:man('#ecc19a',['',p('M-32-4Q-36-42 0-43T32-4Q28-26 12-28-14-30-24-22-30-16-32-4z','#c9c6c8')],'#7a6a4f',gl),
+yu:man('#f6d3b3',[p('M-38 34Q-44-46 0-46T38 34H22V-10H-22V34z','#3b2b2a'),p('M-31-2V-20Q-20-40 0-40T31-20V-2Q28-16 24-17H-24Q-28-16-31-2z','#3b2b2a')],'#8fb7d6'),
+gk:man('#d9a06f',cap('#2b2320'),'#ffb11f')});
+const head=(k,m='n')=>D[k](m),at=(k,x,y,s=.5,m)=>`<g transform="translate(${x} ${y}) scale(${s})">${head(k,m)}</g>`,ico=(k,m,z=40)=>`<svg class="ico" viewBox="-56 -62 112 120" width="${z}" height="${z}" role="img" aria-label="${N[k]}">${head(k,m)}</svg>`;
+return{N,head,at,ico}})();
