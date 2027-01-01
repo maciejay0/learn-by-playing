@@ -74,7 +74,7 @@
 
   // 下击暴流：中心 (n, e)、半径 r，四散的水平风在边上最大（a 米每秒），外缘很陡，所以空速会突然跳一下；中间下沉 b 米每秒。返回向北、向东、向下的风
   const N0 = [0, 0, 0];
-  function burst(S) { const q = S.ws, x = S.n - q.n, y = S.e - q.e, d2 = (x * x + y * y) / (q.r * q.r), o = q.a / q.r * clamp((1.25 - Math.sqrt(d2)) * 4, 0, 1) * clamp(1.4 - S.agl / 1500, 0, 1); S.head = -x * o; return [x * o, y * o, q.b * Math.exp(-d2) * clamp(S.agl / 200, 0, 1)]; }
+  function burst(S) { const q = S.ws, x = S.n - q.n, y = S.e - q.e, d2 = (x * x + y * y) / (q.r * q.r), o = q.a / q.r * clamp((1.25 - Math.sqrt(d2)) * 4, 0, 1) * clamp(1.4 - S.agl / 1500, 0, 1); S.head = -x * o; return [x * o, y * o, S.sinkw = q.b * Math.exp(-d2) * clamp(S.agl / 200, 0, 1)]; }
   // 天气：越高越冷，云里又在零度以下就结冰，暖了再化掉
   function weather(S, dt) { const w = S.wx; S.oat = w.t0 - 1.98 * S.alt / 1000; const k = clamp((S.alt - w.base) / 300 + .5, 0, 1); S.mist = k * .9; if (k > .5 && S.oat < 0) S.ice = Math.min(1, S.ice + dt * w.k / 50); else if (S.oat > 0) S.ice = Math.max(0, S.ice - dt / 45); }
   function sub(S, dt) {
@@ -174,7 +174,7 @@
     const [a, b, d, e] = S.q, h = dt / 2; let q2 = [a + h * (-b * S.p - d * S.qq - e * S.r), b + h * (a * S.p + d * S.r - e * S.qq), d + h * (a * S.qq - b * S.r + e * S.p), e + h * (a * S.r + b * S.qq - d * S.p)];
     const k = 1 / Math.hypot(...q2); S.q = q2.map(z => z * k);
     S._V = V; S._rho = rho; S.alpha = al * D; S.beta = be * D; S.stall = s; S.horn = al > as + .055 * ice - .062 && V > 14 && S.airT > .3;
-    S.ball += ((Y + (nEng * 0)) / M / G * 1 - S.ball) * Math.min(1, dt * 5); S.nz = -Z / Mi / G;
+    S.ball += ((Y + (nEng * 0)) / M / G * 1 - S.ball) * Math.min(1, dt * 5); S.nz = -Z / Mi / G; S.f4 = [L, Dg, T, Mi * G]; S.as = as * D;
     S.flap += clamp(FL[c.flap] - S.flap, -dt / 6, dt / 6);
   }
   function derive(S, dt, init) {

@@ -70,7 +70,7 @@
     let CL = lerp(lin, .55 * (T.cl0 + T.cla * am + fcl), st) - S.spoil * (ft ? .02 : S.ground ? .55 : .12); CL = Math.max(CL, -1); const hb = Math.max(.08, (S.agl / FT + 2) / T.b), ge = (16 * hb) ** 2 / (1 + (16 * hb) ** 2);
     const mw = ft ? .026 * clamp((M - .88) / .2, 0, 1) - .008 * clamp((M - 1.1) / .5, 0, 1) : .12 * Math.max(0, M - .77) ** 1.5 * 6;
     const CD = T.cd0 + T.k * CL * CL * ge + flapV(T, S, T.fcd) + T.gcd * S.gear + T.scd * S.spoil + mw + (ft ? .9 * Math.max(0, al - .26) ** 2 : 0) + st * .15 + .5 * be * be + (fl ? .006 : 0), CY = -.7 * be;
-    const ca = Math.cos(al), sa = Math.sin(al), Lf = QS * CL, Dg = QS * CD; let X = Lf * sa - Dg * ca + TL + TR, Y = QS * CY, Z = -Lf * ca - Dg * sa; S.nz = -Z / T.m / G;
+    const ca = Math.cos(al), sa = Math.sin(al), Lf = QS * CL, Dg = QS * CD; let X = Lf * sa - Dg * ca + TL + TR, Y = QS * CY, Z = -Lf * ca - Dg * sa; S.nz = -Z / T.m / G; S.f4 = [Lf, Dg, TL + TR, T.m * G]; S.as = (am + .035) * D;
     // 飞行控制律：杆 → 想要的角速度
     const gm = Math.asin(clamp(-S.vd / Math.max(20, Math.hypot(S.vn, S.ve, S.vd)), -1, 1)), y = c.y, x = c.x, out = S.gloc > 0, kq = ft ? 5 : 2.2; let qc, pc;
     if (air) {
